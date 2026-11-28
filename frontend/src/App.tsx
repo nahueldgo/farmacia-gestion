@@ -8,6 +8,7 @@ import { Stock } from './pages/Stock';
 import { Caja } from './pages/Caja';
 import { Ventas } from './pages/Ventas';
 import { Coberturas } from './pages/Coberturas';
+import { Reportes } from './pages/Reportes';
 
 function RutaProtegida({ children }: { children: React.ReactNode }) {
   const { usuario } = useAuth();
@@ -17,7 +18,6 @@ function RutaProtegida({ children }: { children: React.ReactNode }) {
 }
 
 // Pantallas placeholder, se van a ir reemplazando modulo por modulo
-function Reportes() { return <h2>Reportes (próximamente)</h2>; }
 
 function AppRoutes() {
   return (
