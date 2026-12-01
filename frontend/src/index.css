@@ -129,6 +129,10 @@ th, td {
   padding: 16px;
   background: var(--color-superficie);
   border-right: 1px solid var(--color-borde);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 .menu-lateral h3 {
