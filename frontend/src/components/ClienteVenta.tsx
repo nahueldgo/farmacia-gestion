@@ -190,7 +190,7 @@ export function ClienteVenta({ token, cliente, alElegir }: Props) {
         </div>
       )}
 
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+      {error && <p className="mensaje-error">{error}</p>}
     </div>
   );
 }

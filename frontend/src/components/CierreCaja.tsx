@@ -100,7 +100,7 @@ export function CierreCaja({ token, alCerrar }: Props) {
           />
         </label>
       </div>
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+      {error && <p className="mensaje-error">{error}</p>}
       <button onClick={cerrar} disabled={enviando}>
         {enviando ? 'Cerrando...' : 'Confirmar cierre'}
       </button>{' '}

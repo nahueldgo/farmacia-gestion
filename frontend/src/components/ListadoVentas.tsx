@@ -160,7 +160,7 @@ export function ListadoVentas({ token, version, puedeAnular }: Props) {
             corrige desde Stock con "Ajustar", y la devolución del dinero se registra en Caja como
             un retiro con su motivo.
           </p>
-          {errorAnular && <p style={{ color: 'crimson' }}>{errorAnular}</p>}
+          {errorAnular && <p className="mensaje-error">{errorAnular}</p>}
           <button onClick={anularVenta} disabled={anulando}>
             {anulando ? 'Anulando...' : 'Sí, anular'}
           </button>{' '}
@@ -171,7 +171,7 @@ export function ListadoVentas({ token, version, puedeAnular }: Props) {
       )}
 
       {error ? (
-        <p style={{ color: 'crimson' }}>
+        <p className="mensaje-error">
           {error} <button onClick={cargar}>Reintentar</button>
         </p>
       ) : cargando ? (

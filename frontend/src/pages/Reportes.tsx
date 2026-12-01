@@ -189,10 +189,10 @@ export function Reportes() {
         )}{' '}
         <button onClick={ver}>Ver reporte</button>
       </p>
-      {errorFiltro && <p style={{ color: 'crimson' }}>{errorFiltro}</p>}
+      {errorFiltro && <p className="mensaje-error">{errorFiltro}</p>}
 
       {error ? (
-        <p style={{ color: 'crimson' }}>
+        <p className="mensaje-error">
           {error} <button onClick={cargar}>Reintentar</button>
         </p>
       ) : cargando ? (

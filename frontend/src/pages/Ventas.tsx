@@ -382,7 +382,7 @@ export function Ventas() {
           </form>
 
           {error ? (
-            <p style={{ color: 'crimson' }}>
+            <p className="mensaje-error">
               {error} <button onClick={cargar}>Reintentar</button>
             </p>
           ) : cargando ? (
@@ -421,7 +421,7 @@ export function Ventas() {
           <h3>Carrito</h3>
           {ventaOk && <p className="mensaje-exito">{ventaOk}</p>}
           {avisoVenta && <p className="mensaje-aviso">{avisoVenta}</p>}
-          {errorVenta && <p style={{ color: 'crimson' }}>{errorVenta}</p>}
+          {errorVenta && <p className="mensaje-error">{errorVenta}</p>}
           {sinCaja && token && (
             <AbrirCajaRapida
               token={token}
@@ -478,7 +478,7 @@ export function Ventas() {
               {conCobertura && (
                 <div style={{ marginBottom: '12px' }}>
                   {errorCopago ? (
-                    <p style={{ color: 'crimson' }}>{errorCopago}</p>
+                    <p className="mensaje-error">{errorCopago}</p>
                   ) : calculando || !copago ? (
                     <p>Calculando cobertura...</p>
                   ) : (

@@ -167,10 +167,10 @@ export function Coberturas() {
         </div>
       )}
 
-      {errorAccion && <p style={{ color: 'crimson' }}>{errorAccion}</p>}
+      {errorAccion && <p className="mensaje-error">{errorAccion}</p>}
 
       {error ? (
-        <p style={{ color: 'crimson' }}>
+        <p className="mensaje-error">
           {error} <button onClick={cargar}>Reintentar</button>
         </p>
       ) : cargando ? (

@@ -153,7 +153,7 @@ export function FormularioEditarEmpleado({ token, empleado, alGuardar, alCancela
           <input value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
       </div>
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+      {error && <p className="mensaje-error">{error}</p>}
       <button type="submit" disabled={enviando}>
         {enviando ? 'Guardando...' : 'Guardar cambios'}
       </button>{' '}

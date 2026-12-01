@@ -335,7 +335,7 @@ export function Stock() {
         </div>
       )}
 
-      {errorBaja && <p style={{ color: 'crimson' }}>{errorBaja}</p>}
+      {errorBaja && <p className="mensaje-error">{errorBaja}</p>}
 
       <form onSubmit={buscar} style={{ marginBottom: 16 }}>
         <input
@@ -361,7 +361,7 @@ export function Stock() {
       )}
 
       {error ? (
-        <p style={{ color: 'crimson' }}>
+        <p className="mensaje-error">
           {error}{' '}
           <button onClick={cargar}>Reintentar</button>
         </p>
@@ -530,7 +530,7 @@ export function Stock() {
                 ¿Retirar el lote <strong>{loteARetirar.numero_lote}</strong>? Se van a descontar{' '}
                 {loteARetirar.cantidad} unidades del stock. El lote no se borra: queda con cantidad 0.
               </p>
-              {errorRetiro && <p style={{ color: 'crimson' }}>{errorRetiro}</p>}
+              {errorRetiro && <p className="mensaje-error">{errorRetiro}</p>}
               <button onClick={retirarLote} disabled={retirando}>
                 {retirando ? 'Retirando...' : 'Sí, retirar'}
               </button>{' '}
@@ -541,7 +541,7 @@ export function Stock() {
           )}
 
           {errorLotes ? (
-            <p style={{ color: 'crimson' }}>{errorLotes}</p>
+            <p className="mensaje-error">{errorLotes}</p>
           ) : cargandoLotes ? (
             <p>Cargando lotes...</p>
           ) : lotes.length === 0 ? (

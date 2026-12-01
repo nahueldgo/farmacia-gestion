@@ -134,7 +134,7 @@ export function Caja() {
     <div>
       <h2>Caja</h2>
       {error ? (
-        <p style={{ color: 'crimson' }}>
+        <p className="mensaje-error">
           {error} <button onClick={() => cargar()}>Reintentar</button>
         </p>
       ) : cargando ? (
@@ -155,7 +155,7 @@ export function Caja() {
                 />
               </label>
             </div>
-            {errorAbrir && <p style={{ color: 'crimson' }}>{errorAbrir}</p>}
+            {errorAbrir && <p className="mensaje-error">{errorAbrir}</p>}
             <button type="submit" disabled={abriendo}>
               {abriendo ? 'Abriendo...' : 'Abrir caja'}
             </button>

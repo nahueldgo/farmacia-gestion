@@ -142,13 +142,13 @@ export function Empleados() {
   }
 
   if (cargando) return <p>Cargando empleados...</p>;
-  if (error) return <p style={{ color: 'crimson' }}>{error}</p>;
+  if (error) return <p className="mensaje-error">{error}</p>;
 
   return (
     <div>
       <h2>Empleados</h2>
       {mensaje && <p className="mensaje-exito">{mensaje}</p>}
-      {errorAccion && <p style={{ color: 'crimson' }}>{errorAccion}</p>}
+      {errorAccion && <p className="mensaje-error">{errorAccion}</p>}
 
       {!mostrarAlta && (
         <button
@@ -245,7 +245,7 @@ export function Empleados() {
           />{' '}
           <button type="submit" disabled={guardando}>Guardar</button>{' '}
           <button type="button" onClick={() => setACambiar(null)}>Cancelar</button>
-          {errorContrasena && <p style={{ color: 'crimson' }}>{errorContrasena}</p>}
+          {errorContrasena && <p className="mensaje-error">{errorContrasena}</p>}
         </form>
       )}
     </div>

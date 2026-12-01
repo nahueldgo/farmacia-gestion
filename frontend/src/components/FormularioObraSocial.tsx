@@ -139,7 +139,7 @@ export function FormularioObraSocial({ token, actual, alGuardar, alCancelar }: P
           </select>
         </label>
       </div>
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+      {error && <p className="mensaje-error">{error}</p>}
       <button type="submit" disabled={enviando}>
         {enviando ? 'Guardando...' : 'Guardar'}
       </button>{' '}

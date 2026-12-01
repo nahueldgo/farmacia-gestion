@@ -222,7 +222,7 @@ export function PanelReglas({ token, obraSocial, alCerrar }: Props) {
         </>
       )}
 
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+      {error && <p className="mensaje-error">{error}</p>}
       {mensaje && <p className="mensaje-exito">{mensaje}</p>}
 
       <p>

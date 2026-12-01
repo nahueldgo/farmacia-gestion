@@ -101,7 +101,7 @@ export function FormularioLote({ token, idProducto, alCrear, alCancelar }: Props
           />
         </label>
       </div>
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+      {error && <p className="mensaje-error">{error}</p>}
       <button type="submit" disabled={enviando}>
         {enviando ? 'Guardando...' : 'Guardar lote'}
       </button>{' '}

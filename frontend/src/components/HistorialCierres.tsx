@@ -150,7 +150,7 @@ export function HistorialCierres({ token }: { token: string }) {
       </p>
 
       {error ? (
-        <p style={{ color: 'crimson' }}>{error}</p>
+        <p className="mensaje-error">{error}</p>
       ) : cargando ? (
         <p>Cargando...</p>
       ) : cierres.length === 0 ? (
@@ -202,7 +202,7 @@ export function HistorialCierres({ token }: { token: string }) {
         </table>
       )}
 
-      {errorDetalle && <p style={{ color: 'crimson' }}>{errorDetalle}</p>}
+      {errorDetalle && <p className="mensaje-error">{errorDetalle}</p>}
       {detalle && (
         <div style={{ border: '1px solid gray', padding: 12, margin: '16px 0' }}>
           <p>

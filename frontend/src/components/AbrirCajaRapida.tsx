@@ -80,7 +80,7 @@ export function AbrirCajaRapida({ token, alAbrir }: Props) {
       <button onClick={abrir} disabled={enviando}>
         {enviando ? 'Abriendo...' : 'Abrir caja'}
       </button>
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+      {error && <p className="mensaje-error">{error}</p>}
     </div>
   );
 }

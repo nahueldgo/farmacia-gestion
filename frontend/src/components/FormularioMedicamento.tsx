@@ -233,7 +233,7 @@ export function FormularioMedicamento({
         </>
       )}
 
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+      {error && <p className="mensaje-error">{error}</p>}
 
       <button type="submit" disabled={guardando || cargandoCatalogos}>
         {guardando ? 'Guardando...' : 'Guardar'}

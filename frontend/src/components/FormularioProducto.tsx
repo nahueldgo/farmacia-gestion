@@ -233,7 +233,7 @@ export function FormularioProducto({ token, alCrear, alCancelar }: Props) {
           />
         </label>
       </div>
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+      {error && <p className="mensaje-error">{error}</p>}
       <button type="submit" disabled={enviando}>
         {enviando ? 'Guardando...' : 'Guardar producto'}
       </button>{' '}

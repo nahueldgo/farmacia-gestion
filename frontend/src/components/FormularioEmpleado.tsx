@@ -156,7 +156,7 @@ export function FormularioEmpleado({ token, alCrear, alCancelar }: Props) {
 
       <button type="submit" disabled={guardando}>Crear empleado</button>{' '}
       <button type="button" onClick={alCancelar}>Cancelar</button>
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+      {error && <p className="mensaje-error">{error}</p>}
     </form>
   );
 }
