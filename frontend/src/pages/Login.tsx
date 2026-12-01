@@ -69,7 +69,7 @@ export function Login() {
           onChange={(e) => setContrasena(e.target.value)}
         />
 
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+        {error && <p className="mensaje-error">{error}</p>}
 
         <button type="submit" disabled={cargando}>
           {cargando ? 'Ingresando...' : 'Ingresar'}

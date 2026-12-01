@@ -193,3 +193,11 @@ button[type='submit']:hover:not(:disabled),
   background: var(--color-primario-oscuro);
   border-color: var(--color-primario-oscuro);
 }
+
+.mensaje-aviso {
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #d97706;
+  border-radius: 6px;
+  padding: 8px 12px;
+}

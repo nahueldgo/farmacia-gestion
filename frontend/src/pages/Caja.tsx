@@ -113,7 +113,7 @@ export function Caja() {
     return (
       <div>
         <h2>Caja</h2>
-        <p style={{ color: 'green' }}>La caja se cerró correctamente.</p>
+        <p className="mensaje-exito">La caja se cerró correctamente.</p>
         <ResumenCaja consolidado={cierreFinal} />
         <p>
           <button

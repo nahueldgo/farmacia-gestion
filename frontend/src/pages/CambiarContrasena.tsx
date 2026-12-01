@@ -101,7 +101,7 @@ export function CambiarContrasena() {
           onChange={(e) => setRepetir(e.target.value)}
         />
 
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+        {error && <p className="mensaje-error">{error}</p>}
 
         <button type="submit" disabled={cargando}>
           {cargando ? 'Guardando...' : 'Cambiar contraseña'}

@@ -223,7 +223,7 @@ export function PanelReglas({ token, obraSocial, alCerrar }: Props) {
       )}
 
       {error && <p style={{ color: 'crimson' }}>{error}</p>}
-      {mensaje && <p style={{ color: 'green' }}>{mensaje}</p>}
+      {mensaje && <p className="mensaje-exito">{mensaje}</p>}
 
       <p>
         <button onClick={guardar} disabled={cargando || guardando}>

@@ -147,7 +147,7 @@ export function Empleados() {
   return (
     <div>
       <h2>Empleados</h2>
-      {mensaje && <p style={{ color: 'green' }}>{mensaje}</p>}
+      {mensaje && <p className="mensaje-exito">{mensaje}</p>}
       {errorAccion && <p style={{ color: 'crimson' }}>{errorAccion}</p>}
 
       {!mostrarAlta && (

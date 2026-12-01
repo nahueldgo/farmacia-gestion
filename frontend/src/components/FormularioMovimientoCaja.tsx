@@ -114,7 +114,7 @@ export function FormularioMovimientoCaja({ token, alRegistrar }: Props) {
         </label>
       </div>
       {error && <p style={{ color: 'crimson' }}>{error}</p>}
-      {exito && <p style={{ color: 'green' }}>{exito}</p>}
+      {exito && <p className="mensaje-exito">{exito}</p>}
       <button type="submit" disabled={enviando}>
         {enviando ? 'Registrando...' : 'Registrar'}
       </button>

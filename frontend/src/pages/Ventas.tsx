@@ -419,8 +419,8 @@ export function Ventas() {
 
         <div style={{ flex: 1 }}>
           <h3>Carrito</h3>
-          {ventaOk && <p style={{ color: 'green' }}>{ventaOk}</p>}
-          {avisoVenta && <p style={{ color: 'darkorange' }}>{avisoVenta}</p>}
+          {ventaOk && <p className="mensaje-exito">{ventaOk}</p>}
+          {avisoVenta && <p className="mensaje-aviso">{avisoVenta}</p>}
           {errorVenta && <p style={{ color: 'crimson' }}>{errorVenta}</p>}
           {sinCaja && token && (
             <AbrirCajaRapida
