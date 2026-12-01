@@ -179,3 +179,17 @@ th, td {
   padding: 20px;
   min-width: 0;
 }
+
+button[type='submit'],
+.boton-primario {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #fff;
+  font-weight: 600;
+}
+
+button[type='submit']:hover:not(:disabled),
+.boton-primario:hover:not(:disabled) {
+  background: var(--color-primario-oscuro);
+  border-color: var(--color-primario-oscuro);
+}

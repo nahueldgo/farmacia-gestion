@@ -551,7 +551,7 @@ export function Ventas() {
               {faltantes.length > 0 && (
                 <p style={{ color: 'gray' }}>Para confirmar falta: {faltantes.join(', ')}.</p>
               )}
-              <button onClick={confirmarVenta} disabled={enviando || faltantes.length > 0}>
+              <button className="boton-primario" onClick={confirmarVenta} disabled={enviando || faltantes.length > 0}>
                 {enviando ? 'Registrando...' : 'Confirmar venta'}
               </button>{' '}
               <button onClick={vaciarCarrito} disabled={enviando}>
