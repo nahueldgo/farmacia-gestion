@@ -229,8 +229,6 @@ Decisiones tomadas al construir el reporte de ventas por producto, con la altern
 
 ## Frontend y cliente de escritorio
 
-## Frontend y cliente de escritorio
-
 Decisiones tomadas al construir la interfaz (React, TypeScript y Vite, empaquetada con Electron), con la alternativa que se descartó en cada caso.
 
 **La dirección del backend está en un solo lugar.** El frontend la toma de `frontend/src/config/api.ts`: si existe la variable `VITE_API_URL` (archivo `.env` del frontend) usa esa, y si no, usa `http://localhost:8000`. Así, al desplegar el backend en la nube alcanza con cambiar un valor y no hace falta tocar cada pantalla. Se descartó escribir la dirección directamente en cada pedido, porque obligaría a buscarla y cambiarla en todos los archivos. Vite incorpora la variable al generar la aplicación, de modo que el instalador de Electron queda con la dirección que tenía configurada al momento de compilar.
