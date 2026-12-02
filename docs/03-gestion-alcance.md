@@ -3,7 +3,81 @@
 **Proyecto:** Sistema de Gestión de Ventas y Cobertura para Farmacia de Pueblo
 **Equipo:** Esper, Amira · Dugo, Nahuel
 
-> Nota: el detalle de "Incluye" / "No incluye" ya está documentado en el [README](../README.md#alcance). Este documento profundiza en el marco de referencia de las reglas de cobertura, en los **criterios de aceptación** de los módulos principales (usando el formato Given/When/Then) y en la justificación de lo que queda fuera.
+Este documento reúne la descripción del problema y de la solución, los objetivos, el alcance ("Incluye" / "No incluye") y el plan de trabajo. El resumen del proyecto está en el [README](../README.md). Además, profundiza en el marco de referencia de las reglas de cobertura, en los **criterios de aceptación** de los módulos principales (usando el formato Given/When/Then) y en la justificación de lo que queda fuera.
+
+## Descripción del problema
+
+Una farmacia de un pueblo pequeño no cuenta con un sistema propio de gestión de ventas. La mayoría de sus operaciones son ventas de mostrador (medicamentos de venta libre, perfumería, elementos de cuidado personal, y venta de medicamentos sin cobertura), pero una porción corresponde a pacientes con cobertura de obras sociales locales, mutuales o gremios que no están integradas a validadores formales (IMED, el sistema de validación de Farmalink, COFA), por no ser económicamente viable para entidades de ese tamaño.
+
+Hoy esa validación se resuelve manualmente: por conocimiento directo de las reglas de cada entidad, consulta telefónica o planillas a mano para calcular descuento y copago, incluyendo el registro de pagos con tarjeta de crédito, tarjeta de débito, transferencia o QR. Este proceso es tan engorroso que en la práctica muchas farmacias terminan evitando la venta con obra social (ofreciendo en su lugar medicamentos sin descuento o genéricos), lo que en varios casos termina llevando a que el cliente compre en otra farmacia. Esto no es una decisión comercial libre, sino consecuencia de no contar con una herramienta que simplifique ese circuito. Al cierre del día, además, la caja se arma manualmente cruzando ventas, descuentos y medios de pago.
+
+Esto genera pérdida de ventas evitables, errores de cálculo en descuentos/copagos que derivan en diferencias de caja, falta de trazabilidad histórica de ventas y rotación de productos, y doble carga administrativa al cierre. El impacto aproximado de cada uno de estos problemas se resume en la sección siguiente.
+
+La propuesta surge de un relevamiento informal con una profesional farmacéutica y bioquímica en actividad, quien confirmó esta problemática, y de la consulta a un farmacéutico que trabaja con un sistema comercial de gestión (ver [Gestión de Interesados](./02-gestion-interesados.md)).
+
+## Descripción de la solución
+
+Aplicación de escritorio para uso interno de la farmacia, con backend y base de datos alojados en la nube. La usan tres perfiles: el auxiliar de farmacia/cajero/personal de mostrador, el Dt. farmacéutico/a y el dueño/a o gerente (sus necesidades están en [Gestión de Interesados](./02-gestion-interesados.md)). Centraliza el registro de ventas de mostrador y con cobertura de obras sociales locales/gremiales y automatiza el cálculo de copagos mediante reglas de cobertura configurables, definidas una vez por la farmacéutica según lo que cada entidad informa, sobre la base de los pisos mínimos del PMO (ver [Marco de referencia: pisos del PMO](#marco-de-referencia-pisos-del-pmo)). El cierre de caja diario y la trazabilidad de lotes/vencimientos de stock completan el sistema. No incluye una tienda online para clientes finales: es el software de gestión interna de la farmacia.
+
+A diferencia de sistemas comerciales como NOVA EVO o GEMA, esta propuesta no reemplaza la validación formal cuando existe, sino que cubre el segmento de coberturas que hoy se resuelven completamente a mano, calculando el copago automáticamente e integrándolo al registro de venta, stock y caja. Como el cálculo es completamente local, la respuesta al empleado es inmediata, sin tiempos de espera de red ni riesgo de caída de un servicio de terceros (una necesidad confirmada como crítica en la consulta con el farmacéutico que usa un sistema comercial de gestión).
+
+Por qué es de escritorio y no web está en [Decisiones de Arquitectura](./04-decisiones-de-arquitectura.md#por-qué-aplicación-de-escritorio-y-por-qué-electron).
+
+**Diseño extensible.** El cálculo de cobertura está preparado para sumar a futuro validadores externos y otras extensiones sin rediseñar el resto del sistema; cómo y cuáles está en [Decisiones de Arquitectura](./04-decisiones-de-arquitectura.md#diseño-extensible-patrón-strategy-y-extensiones-futuras).
+
+## Objetivos
+
+**Objetivo general:** desarrollar una aplicación de escritorio que centralice el registro de ventas de una farmacia (mostrador y con cobertura de obras sociales locales/gremiales), automatizando el cálculo de copagos mediante reglas configurables y el cierre de caja, para reducir la fricción administrativa que hoy lleva a evitar este tipo de ventas.
+
+**Objetivos específicos:**
+- Reducir el tiempo de atención en el mostrador para cualquier tipo de venta.
+- Aumentar la proporción de ventas con obra social local/gremial efectivamente atendidas, hoy resignadas por la complejidad administrativa.
+- Reducir a cero las diferencias de caja originadas en errores de cálculo manual de copagos.
+- Eliminar la doble carga de trabajo administrativa al cierre del día.
+- Dar visibilidad y trazabilidad al dueño/gerente sobre el desempeño real del negocio.
+- Sostener la responsabilidad individual de cada operación de venta, identificando qué empleado la realizó.
+
+## Alcance
+
+**Incluye:**
+- Registro de ventas de mostrador (medicamentos de venta libre, perfumería, elementos de cuidado personal y medicamentos sin cobertura).
+- Actualización de precios y catálogo de productos.
+- Módulo de configuración de reglas de cobertura por obra social/entidad.
+- Cálculo automático de copago al momento de la venta, con respuesta inmediata.
+- Registro de medios de pago (efectivo, tarjeta de crédito, tarjeta de débito, transferencia y QR).
+- Cierre de caja diario automatizado (consolidado por tipo de venta y medio de pago).
+- Control de stock con trazabilidad de lotes y vencimientos (alertas de stock por vencer).
+- Reportes y estadísticas históricas: cantidad de tickets por producto, porcentajes de facturación, filtrables por día, mes y período.
+- Gestión de usuarios con roles (auxiliar de farmacia/cajero/personal de mostrador, Dt. farmacéutico/a titular, dueño/gerente) e identificador único por empleado, vinculado a cada venta registrada.
+
+**No incluye:**
+- Integración real con validadores formales de obras sociales (IMED, el sistema de validación de Farmalink, COFA, u otros propios de obras sociales grandes): el diseño queda preparado para incorporarlo a futuro, pero no se implementa en este TFI. La justificación completa de lo que queda fuera está en [Justificación de lo que queda fuera de esta versión](#justificación-de-lo-que-queda-fuera-de-esta-versión).
+- Tienda online / venta a clientes por web (extensión futura posible, ver [Decisiones de Arquitectura](./04-decisiones-de-arquitectura.md#diseño-extensible-patrón-strategy-y-extensiones-futuras)).
+- Modo offline (ver [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md)).
+- Integración con hardware específico (lector de código de barras, impresora térmica).
+- Facturación electrónica / integración con AFIP.
+- Gestión de compras a proveedores o reposición automática de stock.
+- Aplicación móvil nativa.
+- Trazabilidad detallada de ajustes manuales de stock y reversión automática al anular una venta: se permite corregir el stock manualmente y anular ventas, pero sin registro histórico de los ajustes ni reintegro automático del stock a los lotes de origen. Queda como extensión futura posible, ver [Justificación de lo que queda fuera de esta versión](#justificación-de-lo-que-queda-fuera-de-esta-versión).
+
+## Plan de trabajo
+
+**Inicio:** 07/09/2026. **Fin planificado:** 14/11/2026. **Fin real del desarrollo:** 01/12/2026, con el despliegue en la nube. **Entrega final (informe y video):** prevista entre diciembre de 2026 y febrero de 2027.
+
+La división por Backend / Frontend / Conexión de cada etapa ya está armada en el [tablero de Trello](https://trello.com/b/xqg3934a/sistema-gestion-farmacia-tfi), donde cada módulo tiene sus tareas separadas y con fecha límite cargada. Las duraciones de abajo son estimaciones aproximadas (recién estamos arrancando y no tenemos tiempos reales medidos por tarea) que se van a ir ajustando a medida que avancemos. Las fechas de cada etapa se ajustaron por la modificación de tareas de cada módulo; algunas etapas se solapan (las etapas 3 y 4 entre el 12/10 y el 20/10) porque el backend y el frontend avanzan en paralelo.
+
+| Etapa | Planificado | Real | Backend | Frontend | Conexión |
+|---|---|---|---|---|---|
+| **1. Setup + modelado de BD** | 07/09 - 13/09 | 05/09 - 14/09 | Config. FastAPI + Docker Compose + conexión a BD; diseño de esquema con diagramas UML y DDL inicial | Setup Vite + React, estructura de carpetas | Config. inicial de Electron apuntando al build de Vite |
+| **2. Usuarios y roles** | 14/09 - 28/09 | 20/09 - 19/10 | Endpoints login/JWT, modelo de usuario y roles, gestión de empleados y usuarios, datos iniciales del catálogo | Pantalla de login, layout con navegación según rol, pantalla de gestión de empleados | Login end-to-end probado |
+| **3. Ventas + catálogo/stock** | 29/09 - 20/10 | 02/10 - 26/11 | CRUD productos/lotes y catálogos, lógica FEFO, endpoint de venta de mostrador y anulación | Pantallas de stock/alertas, pantalla de venta de mostrador | Stock conectado y flujo de venta de mostrador de punta a punta |
+| **4. Motor de reglas de cobertura** | 12/10 - 30/10 | 04/11 - 26/11 | Modelo obra social + reglas por categoría, patrón Strategy, cálculo de copago e integración en la venta con cobertura | Configuración de obras sociales, integración en pantalla de venta | Cálculo de copago en tiempo real y venta completa con cobertura, testeada caso por caso |
+| **5. Cierre de caja** | 31/10 - 06/11 | 10/11 - 28/11 | Apertura/cierre, movimientos manuales, diferencias de arqueo | Pantalla de arqueo por medio de pago | Caja conectada al backend |
+| **6. Reportes** | 07/11 - 11/11 | 13/11 - 28/11 | Endpoints de estadísticas históricas | Pantallas de reportes | Reportes conectados al backend |
+| **7. Testing, ajustes y despliegue** | 12/11 - 14/11 | 26/11 - 01/12 | Despliegue del backend y de la base en la nube, pruebas end-to-end y corrección de bugs | Reintentos automáticos ante cortes de conexión | Instalador de escritorio apuntando al backend desplegado |
+| **Entrega final** | 14/11 | Entre diciembre de 2026 y febrero de 2027 (previsto) | Documentación final e informe | Video de presentación | Revisión de que el informe, el video y el README describan el sistema que existe |
+
+**Planificado y real.** El cronograma planificado terminaba el 14/11. El backend se completó casi en término (el último módulo, Reportes, quedó el 13/11); el atraso vino del frontend y de la conexión de cada módulo, que se completaron entre el 19/11 y el 01/12, junto con el despliegue en la nube. Como la defensa ante el comité es en febrero de 2027, se priorizó tener el sistema completo y desplegado antes de cerrar el informe. Las fechas reales salen del historial de commits del repositorio. Registrar el plan junto con lo que pasó de verdad muestra dónde estuvo el desvío.
 
 ## Marco de referencia: pisos del PMO
 
@@ -16,6 +90,8 @@ El PMO (Programa Médico Obligatorio) argentino fija pisos mínimos legales de c
 El sistema permite configurar estos porcentajes por categoría de medicamento y por entidad, ya que en la práctica varían según lo que cada obra social o mutual local decida ofrecer por encima del piso legal. Cómo se modela esto en la base de datos está en [Diseño de la Base de Datos](./05-diseno-de-base-de-datos.md) (`CategoriaCoberturaObraSocial` y `ReglaCobertura`).
 
 ## Criterios de aceptación por módulo
+
+Cada criterio se escribe en el formato Dado / Cuando / Entonces, visto en la cátedra de Gestión de Desarrollo de Software para especificar requerimientos: describe una situación concreta y el resultado esperado, de modo que se puede comprobar con una prueba.
 
 ### Registro de venta de mostrador
 
