@@ -117,7 +117,7 @@ El análisis completo, con sus tres ejes y la tabla de riesgos con su mitigació
 
 | Componente | Tecnología |
 |---|---|
-| Frontend | React + TypeScript + Vite + Tailwind |
+| Frontend | React + TypeScript + Vite (estilos en CSS propio) |
 | Empaquetamiento escritorio | Electron |
 | Backend | Python + FastAPI |
 | Base de datos | PostgreSQL |
@@ -143,7 +143,7 @@ La división por Backend / Frontend / Conexión de cada etapa ya está armada en
 
 | Etapa | Fechas | Backend | Frontend | Conexión |
 |---|---|---|---|---|
-| **1. Setup + modelado de BD** | 07/09 - 13/09 | Config. FastAPI + Docker Compose + conexión a BD; diseño de esquema con diagramas UML y DDL inicial | Setup Vite + React + Tailwind, estructura de carpetas | Config. inicial de Electron apuntando al build de Vite |
+| **1. Setup + modelado de BD** | 07/09 - 13/09 | Config. FastAPI + Docker Compose + conexión a BD; diseño de esquema con diagramas UML y DDL inicial | Setup Vite + React, estructura de carpetas | Config. inicial de Electron apuntando al build de Vite |
 | **2. Usuarios y roles** | 14/09 - 28/09 | Endpoints login/JWT, modelo de usuario y roles, gestión de empleados y usuarios, datos iniciales del catálogo | Pantalla de login, layout con navegación según rol, pantalla de gestión de empleados | Login end-to-end probado |
 | **3. Ventas + catálogo/stock** | 29/09 - 20/10 | CRUD productos/lotes y catálogos, lógica FEFO, endpoint de venta de mostrador y anulación | Pantallas de stock/alertas, pantalla de venta de mostrador | Stock conectado y flujo de venta de mostrador de punta a punta |
 | **4. Motor de reglas de cobertura** | 12/10 - 30/10 | Modelo obra social + reglas por categoría, patrón Strategy, cálculo de copago e integración en la venta con cobertura | Configuración de obras sociales, integración en pantalla de venta | Cálculo de copago en tiempo real y venta completa con cobertura, testeada caso por caso |
@@ -235,11 +235,16 @@ npm run dev
 ### Aplicación de escritorio (Electron)
 
 ```bash
-cd desktop
+cd frontend
 npm install
-npm run electron:dev    # ejecuta la app de escritorio en modo desarrollo
-npm run electron:build  # genera el instalador (.exe / .dmg / .AppImage)
+npm run build           # genera frontend/dist, que el instalador empaqueta
+cd ../desktop
+npm install
+npm run electron:dev    # app de escritorio en desarrollo (necesita el frontend corriendo con npm run dev)
+npm run electron:build  # genera el instalador de Windows en desktop/dist/
 ```
+
+La dirección del backend se define con `VITE_API_URL` (ver `frontend/.env.example`) y queda fija al generar el build. El instalador no está firmado: en la primera instalación, Windows muestra un aviso de SmartScreen («Más información» y «Ejecutar de todas formas»).
 
 ### Backend manual (sin Docker)
 
