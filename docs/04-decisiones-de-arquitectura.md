@@ -1,8 +1,8 @@
-# Decisiones de Arquitectura y Respuesta a la Primera Revisión
+# Decisiones de Arquitectura y Respuesta a las Revisiones
 
 Equipo: Esper, Amira Yasmin Elizabeth · Dugo, Nahuel | Tutor: Fonzo, Santiago
 
-Este documento registra las decisiones técnicas y arquitectónicas tomadas a lo largo del desarrollo de la aplicación, junto con la justificación de cada una y las alternativas que se descartaron, y deja constancia de cómo se resolvió cada punto de la primera revisión del tutor. El contexto del problema, el alcance y el plan de trabajo están en el [README](../README.md); el análisis de viabilidad y los riesgos, en [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md); las decisiones de modelado de la base de datos, en [Diseño de la Base de Datos](./05-diseno-de-base-de-datos.md). Acá no se repite ese contenido.
+Este documento registra las decisiones técnicas y arquitectónicas tomadas a lo largo del desarrollo de la aplicación, junto con la justificación de cada una y las alternativas que se descartaron, y deja constancia de cómo se resolvió cada punto de las revisiones del tutor. El contexto del problema, el alcance y el plan de trabajo están en [Gestión del Alcance](./03-gestion-alcance.md); el impacto estimado y la competencia, en [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md); el análisis de viabilidad y los riesgos, en [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md); las decisiones de modelado de la base de datos, en [Diseño de la Base de Datos](./05-diseno-de-base-de-datos.md); y la arquitectura interna con los módulos y sus interacciones, en [Arquitectura Interna y Módulos](./06-arquitectura-y-modulos.md). Acá no se repite ese contenido.
 
 Nota: no incluye instructivos de configuración de entorno, el foco es exclusivamente el diseño del sistema: qué se decidió, qué alternativas se evaluaron y por qué.
 
@@ -13,18 +13,40 @@ Tras la primera entrega, el tutor señaló nueve puntos a revisar. Cada uno se r
 | # | Punto señalado | Dónde se resuelve |
 |---|---|---|
 | 1 | Qué pasa con el sistema si la farmacia pierde conectividad, dado que backend y base de datos están en la nube | [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md) (Riesgos); decisión y alternativas en la sección "Conectividad y arquitectura cloud" |
-| 2 | Para qué se usa Docker Compose, si frontend y backend corren en entornos distintos | README (Tecnologías) |
-| 3 | Detallar las etapas del cronograma diferenciando qué se desarrolla en cada una (backend, frontend, conexión) y con qué duración | README (Plan de trabajo): fecha de inicio y de fin por etapa, con la separación Backend / Frontend / Conexión. Las duraciones son estimaciones aproximadas que se ajustarán a medida que avance el desarrollo |
-| 4 | Cuantificar los impactos del problema (pérdida de ventas, errores de caja), hoy solo enunciados | README (Impacto estimado y validación); la encuesta se describe más abajo |
-| 5 | Los objetivos específicos duplicaban casi textualmente el alcance | README (Objetivos y Alcance): se reescribieron como conceptos distintos |
+| 2 | Para qué se usa Docker Compose, si frontend y backend corren en entornos distintos | [Tecnologías](#tecnologías), en este documento |
+| 3 | Detallar las etapas del cronograma diferenciando qué se desarrolla en cada una (backend, frontend, conexión) y con qué duración | [Gestión del Alcance](./03-gestion-alcance.md#plan-de-trabajo) (Plan de trabajo): fecha de inicio y de fin por etapa, con la separación Backend / Frontend / Conexión. Las duraciones son estimaciones aproximadas que se ajustarán a medida que avance el desarrollo |
+| 4 | Cuantificar los impactos del problema (pérdida de ventas, errores de caja), hoy solo enunciados | [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md#impacto-estimado-y-validación) (Impacto estimado y validación); la encuesta se describe más abajo |
+| 5 | Los objetivos específicos duplicaban casi textualmente el alcance | [Gestión del Alcance](./03-gestion-alcance.md#objetivos) (Objetivos y Alcance): se reescribieron como conceptos distintos |
 | 6 | Explicitar el análisis de viabilidad en sus tres ejes | [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md) (Análisis de viabilidad): eje temporal, técnico y de dominio/conocimiento |
-| 7 | Separar la comparación con la competencia, sumando a la planilla manual como competidor directo | README (Análisis de competencia) |
+| 7 | Separar la comparación con la competencia, sumando a la planilla manual como competidor directo | [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md#análisis-de-competencia) (Análisis de competencia) |
 | 8 | Agregar un análisis de riesgos y mitigaciones concreto | [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md) (Riesgos identificados), con la precisión del riesgo del motor de reglas y la mitigación ante atrasos |
-| 9 | Agregar horas estimadas por tarea y fecha de inicio al cronograma | README (Plan de trabajo): se agregó la fecha de inicio; la estimación de horas por tarea se irá ajustando a medida que avance el desarrollo |
+| 9 | Agregar horas estimadas por tarea y fecha de inicio al cronograma | [Gestión del Alcance](./03-gestion-alcance.md#plan-de-trabajo) (Plan de trabajo): se agregó la fecha de inicio; la estimación de horas por tarea se irá ajustando a medida que avance el desarrollo |
+
+## Correcciones solicitadas en la segunda entrega
+
+En la revisión de la segunda entrega, el tutor dio por resueltos los nueve puntos de la primera y señaló cinco puntos nuevos:
+
+| # | Punto señalado | Dónde se resuelve |
+|---|---|---|
+| 1 | Detallar la arquitectura interna de los componentes, por ejemplo cómo se estructura el backend | [Arquitectura Interna y Módulos](./06-arquitectura-y-modulos.md#arquitectura-interna-del-backend) |
+| 2 | Dedicar una sección exclusiva a los módulos: cómo interactúan y por qué se eligió esa separación, con un diagrama de componentes o de un proceso crítico | [Arquitectura Interna y Módulos](./06-arquitectura-y-modulos.md#módulos-del-sistema), con los diagramas de la venta con obra social y del inicio de sesión |
+| 3 | En el diagrama de la base: sumar el tipo de dato de cada columna, ordenar las flechas que pasan por encima de las tablas y migrarlo a una herramienta como app.diagrams.net | [Diseño de la Base de Datos](./05-diseno-de-base-de-datos.md#diagrama-de-la-base-de-datos): diagrama rehecho en app.diagrams.net a partir de los scripts, con el tipo de cada columna |
+| 4 | Sumar un script general que cree la base completa de una sola vez | `scripts/crear_base.sh`; la decisión está en [Diseño de la Base de Datos](./05-diseno-de-base-de-datos.md#20-corrección-del-tutor-un-script-general-para-crear-la-base) |
+| 5 | Pensar el README como una introducción al repositorio y mover el resto de la documentación a `docs/`, con un índice | [README](../README.md) y el índice de [Documentación](../README.md#documentación) |
 
 ## Cuantificación de impactos y encuesta (punto 4)
 
-Las cifras de impacto, la encuesta y el compromiso de reportar sus resultados tal como salgan están en el [README](../README.md#impacto-estimado-y-validación). Acá se deja el detalle de lo que la encuesta cubre. Sus 18 preguntas se agrupan en: caracterización de la farmacia (localidad, tamaño, personal, conectividad), sistema de gestión y validadores de cobertura que usan hoy (si usan alguno), qué pasos del cálculo de copago hacen a mano y cuánto tiempo les lleva, volumen de ventas con cobertura y ticket promedio, ventas resignadas por la complejidad del trámite, diferencias de caja por errores de cálculo, y una pregunta de cierre sobre qué funcionalidad valorarían en un sistema de gestión que no tengan hoy.
+Las cifras de impacto, la encuesta, el compromiso de reportar sus resultados tal como salgan y el resumen de esos resultados están en [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md#impacto-estimado-y-validación). Las preguntas, las respuestas y el análisis completo están en el [Registro de la encuesta](https://drive.google.com/file/d/1SGe1wZpEmh-ReK-OmC6xj5myoxuoY6mP/view?usp=sharing).
+
+## Tecnologías
+
+La tabla de tecnologías está en el [README](../README.md#tecnologías). El porqué de Electron está en [Por qué aplicación de escritorio y por qué Electron](#por-qué-aplicación-de-escritorio-y-por-qué-electron); acá se deja el del backend y el de Docker Compose.
+
+**FastAPI para el backend.** El backend está en Python, un lenguaje que el equipo ya conocía, y FastAPI es el framework que se enseña en Programación IV, por lo que la parte más grande del sistema se construyó con una herramienta vista y practicada en la cursada. No se hizo una comparación formal con otros frameworks: la elección vino de ahí. Igual, FastAPI resuelve dos cosas que el proyecto necesitaba desde el principio, que son las mismas ventajas que se vieron en Programación IV: valida automáticamente los datos de cada pedido con Pydantic (si falta un campo o tiene un tipo incorrecto, responde con un error 422 sin escribir ese control a mano) y genera sola la documentación interactiva de la API en `/docs` (Swagger), que se usó durante todo el desarrollo para probar cada endpoint con los tres roles. La organización del backend en routers, servicios y esquemas también sigue la forma de trabajo vista en Programación IV (ver [Arquitectura Interna y Módulos](./06-arquitectura-y-modulos.md#arquitectura-interna-del-backend)).
+
+**SQLModel para acceder a la base.** SQLModel combina el ORM de SQLAlchemy con la validación de Pydantic: una misma clase representa una tabla de la base y se puede validar como un esquema, lo que evita escribir dos veces la misma estructura. Se integra directamente con FastAPI y es la librería que se usó en Programación IV para trabajar con PostgreSQL. Igual que en la cursada, los modelos de tabla no se devuelven tal cual: lo que entra y sale de la API se define en esquemas aparte, para no exponer datos internos como el hash de una contraseña.
+
+Docker Compose se usa exclusivamente para levantar el backend y la base de datos en el entorno de desarrollo local del equipo, evitando instalar PostgreSQL manualmente en cada máquina. El frontend/desktop no entra en ese mismo `docker-compose.yml`: corre en la máquina del cliente final (la farmacia) una vez empaquetado con Electron, y en producción el backend se despliega por separado en Render.
 
 ## Conectividad y arquitectura cloud (punto 1)
 
@@ -44,7 +66,7 @@ A pedido del tutor, se deja por escrito la justificación de dos decisiones tecn
 
 ## Diseño extensible: patrón Strategy y extensiones futuras
 
-El cálculo de cobertura se construye detrás de una interfaz (patrón *Strategy*), de modo que el motor de reglas manual pueda convivir a futuro con validadores externos reales (ValidaCOFA, u otros propios de obras sociales grandes como Swiss Medical o Sancor Salud) sin rediseñar el resto del sistema. Esa integración requeriría que la farmacia esté homologada por cada entidad, y queda fuera del alcance de este TFI (ver [Gestión del Alcance](./03-gestion-alcance.md)). A nivel de base de datos, el gancho de esta extensibilidad es la columna `tipo_validacion` de `ObraSocial` (ver [Diseño de la Base de Datos](./05-diseno-de-base-de-datos.md)).
+Se aplicó el patrón *Strategy*, uno de los patrones de diseño vistos en la cátedra de Metodología de Sistemas II, porque resuelve justo este caso: una misma operación, calcular cuánto cubre la obra social, que se puede hacer de distintas formas según la entidad. El cálculo de cobertura se construye detrás de una interfaz (patrón *Strategy*), de modo que el motor de reglas manual pueda convivir a futuro con validadores externos reales (ValidaCOFA, u otros propios de obras sociales grandes como Swiss Medical o Sancor Salud) sin rediseñar el resto del sistema. Esa integración requeriría que la farmacia esté homologada por cada entidad, y queda fuera del alcance de este TFI (ver [Gestión del Alcance](./03-gestion-alcance.md)). A nivel de base de datos, el gancho de esta extensibilidad es la columna `tipo_validacion` de `ObraSocial` (ver [Diseño de la Base de Datos](./05-diseno-de-base-de-datos.md)).
 
 La misma separación entre lógica de negocio y persistencia deja abiertas otras dos extensiones, ninguna de las cuales forma parte del alcance de este TFI:
 
@@ -60,6 +82,8 @@ La misma separación entre lógica de negocio y persistencia deja abiertas otras
 Decisiones tomadas al construir el login, la gestión de empleados y los permisos por rol, con la alternativa que se descartó en cada caso.
 
 **Token JWT en lugar de sesiones en el servidor.** El cliente es una aplicación de escritorio que consume una API separada alojada en la nube, por lo que un token firmado que el cliente presenta en cada pedido resulta más simple que mantener sesiones guardadas en el servidor. El costo aceptado es que un token ya emitido no se puede revocar antes de que venza; se compensa con una duración corta (60 minutos) y con el mecanismo de renovación descripto abajo.
+
+**Contraseñas con Argon2 (pwdlib) y token con PyJWT.** El esquema es el que se vio en la cátedra de Programación IV: la contraseña se guarda como hash y nunca en texto plano, y cada pedido se identifica con un token JWT. Se usaron las bibliotecas de la documentación actual de FastAPI, pwdlib con el algoritmo Argon2 y PyJWT, en lugar de passlib con bcrypt y python-jose: passlib no se actualiza desde 2020 y obliga a fijar una versión vieja de bcrypt, y python-jose tuvo vulnerabilidades conocidas.
 
 **Renovación simple del token.** El endpoint de renovación recibe un token vigente y devuelve uno nuevo, consultando en la base de datos el rol y el estado del usuario en ese momento, de modo que un cambio de rol o una baja se aplican en la siguiente renovación. Se descartó un refresh token separado y de larga duración porque suma piezas (almacenamiento, rotación, revocación) que exceden el alcance del TFI.
 
@@ -251,7 +275,7 @@ Decisiones tomadas al construir la interfaz (React, TypeScript y Vite, empaqueta
 
 Decisiones tomadas al desplegar el backend y la base el 01/12, con la alternativa que se descartó en cada caso.
 
-**Render para el backend y Supabase para la base, ambos en el plan gratuito.** Son las opciones recomendadas por la cátedra y alcanzan para el proyecto. Se descartó pagar un plan, por el presupuesto cero del proyecto (ver «Restricciones» en `docs/01`).
+**Render para el backend y Supabase para la base, ambos en el plan gratuito.** Son las opciones recomendadas por la cátedra y alcanzan para el proyecto. Se descartó pagar un plan, por el presupuesto cero del proyecto (ver «Restricciones» en `docs/01`). Railway figuraba como alternativa en el plan inicial para las dos partes; al desplegar se usaron Render y Supabase, las opciones recomendadas por la cátedra, y Railway no llegó a evaluarse.
 
 **Base y backend en la misma región (Virginia, US East).** El backend hace varias consultas a la base por cada pedido, así que conviene que estén cerca entre sí. Se descartó São Paulo para la base: queda más cerca de Argentina, pero lejos del backend.
 
@@ -262,7 +286,6 @@ Decisiones tomadas al desplegar el backend y la base el 01/12, con la alternativ
 **Render desde el repositorio público, con despliegue manual.** Render lee el repositorio sin pedir acceso a la cuenta de GitHub de ningún integrante. Se descartó conectar la cuenta de GitHub, que daría acceso a los repositorios, a cambio de tener que desplegar a mano cada cambio del backend.
 
 **Claves solo en las variables de entorno de la plataforma.** `DATABASE_URL` y `SECRET_KEY` se cargan en Render; la `SECRET_KEY` la genera la plataforma y es distinta de la de desarrollo. Ninguna clave está en el repositorio.
-
 **Sin usuarios de prueba en la nube.** El primer dueño se crea una sola vez con `crear_dueno.py` y el resto de los usuarios los crea el dueño desde la aplicación. Se descartó cargar los usuarios del seed, que tienen contraseñas conocidas.
 
 **Límites del plan gratuito aceptados.** Render duerme el servicio tras 15 minutos sin uso, y el primer pedido puede tardar cerca de un minuto; Supabase pausa el proyecto tras una semana sin actividad. Es un riesgo aceptado: antes de la presentación se restaura la base y se prueba todo.
