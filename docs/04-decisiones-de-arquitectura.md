@@ -246,3 +246,23 @@ Decisiones tomadas al construir la interfaz (React, TypeScript y Vite, empaqueta
 **Pruebas.** El frontend no tiene pruebas automáticas: se probó a mano, pantalla por pantalla y con los tres roles, tanto en el navegador como en el instalador, incluyendo los errores del servidor, la falta de caja abierta y los cortes de conexión (apagando el backend). Con el instalador, la prueba se hizo contra el backend local y queda por repetir con el backend desplegado en la nube.
 
 **Limitación conocida en Electron: el foco después de un cuadro de confirmación nativo.** Al usar «Dar de baja» en Empleados, la pantalla muestra un cuadro de confirmación del navegador (`window.confirm`). Después de aceptarlo, en la aplicación de escritorio los campos de texto dejan de recibir el teclado hasta que se minimiza y se restaura la ventana, en el navegador común no ocurre. La causa probable es que el cuadro nativo hace perder el foco a la ventana de Electron. Queda pendiente reemplazarlo por una confirmación dentro de la propia pantalla (sin cuadros nativos), lo que además permite darle el mismo estilo que al resto de la interfaz. Mientras tanto, el efecto es molesto pero no se pierden datos.
+
+## Despliegue en la nube
+
+Decisiones tomadas al desplegar el backend y la base el 01/12, con la alternativa que se descartó en cada caso.
+
+**Render para el backend y Supabase para la base, ambos en el plan gratuito.** Son las opciones recomendadas por la cátedra y alcanzan para el proyecto. Se descartó pagar un plan, por el presupuesto cero del proyecto (ver «Restricciones» en `docs/01`).
+
+**Base y backend en la misma región (Virginia, US East).** El backend hace varias consultas a la base por cada pedido, así que conviene que estén cerca entre sí. Se descartó São Paulo para la base: queda más cerca de Argentina, pero lejos del backend.
+
+**Conexión a la base por el pooler de sesión de Supabase.** La conexión directa usa IPv6 y, desde Docker, no llegó (se comprobó); el pooler funciona por IPv4 y sirve tanto para crear la base como para el backend. La conexión va cifrada (`sslmode=require`). Se descartó pagar el complemento IPv4 de Supabase.
+
+**API de datos de Supabase desactivada.** El sistema accede a la base solo a través del backend, que controla roles y permisos; esa API sería otra puerta a las tablas, fuera de esos controles. Se descartó dejarla activa, que es lo que viene por defecto.
+
+**Render desde el repositorio público, con despliegue manual.** Render lee el repositorio sin pedir acceso a la cuenta de GitHub de ningún integrante. Se descartó conectar la cuenta de GitHub, que daría acceso a los repositorios, a cambio de tener que desplegar a mano cada cambio del backend.
+
+**Claves solo en las variables de entorno de la plataforma.** `DATABASE_URL` y `SECRET_KEY` se cargan en Render; la `SECRET_KEY` la genera la plataforma y es distinta de la de desarrollo. Ninguna clave está en el repositorio.
+
+**Sin usuarios de prueba en la nube.** El primer dueño se crea una sola vez con `crear_dueno.py` y el resto de los usuarios los crea el dueño desde la aplicación. Se descartó cargar los usuarios del seed, que tienen contraseñas conocidas.
+
+**Límites del plan gratuito aceptados.** Render duerme el servicio tras 15 minutos sin uso, y el primer pedido puede tardar cerca de un minuto; Supabase pausa el proyecto tras una semana sin actividad. Es un riesgo aceptado: antes de la presentación se restaura la base y se prueba todo.

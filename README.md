@@ -274,9 +274,27 @@ La instalación hay que repetirla si se reconstruye el contenedor (`docker-compo
 
 ## Despliegue
 
-- **Aplicación de escritorio:** distribución mediante instalador descargable (generado con Electron Builder); no requiere despliegue en la nube, se conecta al backend remoto.
-- **Backend / API:** se desplegará en Render o Railway (ver Tecnologías). La plataforma definitiva y la URL de producción se documentarán acá al momento de desplegar.
-- **Base de datos:** PostgreSQL alojado en Supabase o Railway (ver Tecnologías). La plataforma definitiva y la forma de conexión se documentarán acá al momento de desplegar.
+Versión en la nube, desplegada el 01/12/2026:
+
+| Parte | Plataforma | Dirección |
+|---|---|---|
+| Backend (API) | Render, plan gratuito, región Virginia (US East), con el `Dockerfile` de `backend/` | https://farmacia-gestion.onrender.com (documentación interactiva en `/docs`) |
+| Base de datos | Supabase (PostgreSQL), plan gratuito, región East US (North Virginia) | Conexión por el pooler de sesión. La dirección lleva la contraseña y no se guarda en el repositorio |
+| Aplicación de escritorio | Instalador de Windows (Electron Builder) | Se genera con la dirección del backend de la nube |
+
+El backend lee dos variables de entorno, cargadas en Render y no incluidas en el repositorio: `DATABASE_URL` (la dirección de la base, con `?sslmode=require`) y `SECRET_KEY`.
+
+**Subir un cambio del backend.** El servicio se creó desde el repositorio público, sin despliegue automático. Después de subir cambios a `main`, en Render hay que elegir Manual Deploy y Deploy latest commit.
+
+**Límites del plan gratuito.** Render duerme el servicio tras 15 minutos sin uso, y el primer pedido puede tardar cerca de un minuto. Supabase pausa el proyecto tras una semana sin actividad y se restaura desde su panel. Las decisiones están en `docs/04`.
+
+### Primer usuario
+
+En la nube no se cargan los usuarios de prueba. El primer dueño se crea una sola vez con `backend/crear_dueno.py`, con `DATABASE_URL` apuntando a la base de la nube. Después, el dueño crea al farmacéutico y al auxiliar desde la pantalla de Empleados.
+
+### Instalador con la dirección de la nube
+
+`frontend/.env.production` define `VITE_API_URL` con la dirección del backend. Con eso, `npm run build` en `frontend/` y después `npm run electron:build` en `desktop/` generan el instalador que se conecta a la nube.
 
 ### Crear la base completa
 
