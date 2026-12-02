@@ -3,7 +3,6 @@
 ## 1. Modelo relacional vs. modelo documental
 
 Se optó por un modelo **relacional** en lugar de documental. El negocio centraliza operaciones que deben resolverse como una única unidad atómica: registrar una venta implica, al mismo tiempo, generar el detalle de productos vendidos, descontar stock del lote correspondiente y reflejar el movimiento en la caja del día. Si alguno de estos pasos fallara a mitad de camino, se generarían inconsistencias entre lo vendido, el stock disponible y el dinero registrado.
-
 Un modelo relacional garantiza esta atomicidad de forma nativa mediante transacciones, e impone integridad referencial entre entidades fuertemente relacionadas (productos, lotes, obras sociales, reglas de cobertura, ventas y caja). A esto se suma que los datos del dominio tienen estructura homogénea y normalizada, y que buena parte de los requerimientos (reportes filtrables por producto, período y tipo de venta) se resuelven naturalmente con consultas que combinan varias tablas, un perfil de acceso para el que un modelo documental (pensado para estructuras variables por registro y acceso desnormalizado) no está optimizado.
 
 ## 2. Motor relacional: PostgreSQL
@@ -11,7 +10,7 @@ Un modelo relacional garantiza esta atomicidad de forma nativa mediante transacc
 Se descartaron dos motores por no ajustarse a los requisitos del proyecto:
 
 - **SQLite**: motor embebido de archivo único, pensado para una única aplicación local. La consigna académica exige backend y base de datos alojados en la nube, por lo que queda descartado (aunque sería la opción correcta en una eventual versión 100% local).
-- **SQL Server**: sin una opción de despliegue gratuita y directa comparable a la infraestructura ya elegida (Supabase, Railway).
+- **SQL Server**: sin una opción de despliegue gratuita y directa comparable a la infraestructura ya elegida (Supabase y Render).
 
 Entre **PostgreSQL** y **MySQL** (ambos con soporte gratuito y técnicamente equivalentes para este esquema) la decisión se apoyó en dos motivos concretos del proyecto:
 
@@ -27,7 +26,8 @@ El esquema actual no salió terminado desde el primer intento. Pasó por revisio
 - **Se agregaron `ClaseTerapeutica` y `Medicamento_ClaseTerapeutica`.** La propuesta inicial no distinguía clases terapéuticas (analgésico, antibiótico, etc.): no existían en el modelo original. Se incorporaron ambas al detectar que un medicamento puede pertenecer a más de una clase terapéutica a la vez, una relación N:M que se resuelve con la tabla asociativa `Medicamento_ClaseTerapeutica`.
 - **Se eliminó la relación directa entre `Cliente` y `ObraSocial`.** En el modelo inicial, un cliente pertenecía a una obra social de forma fija (relación N:1 permanente sobre `Cliente`). Se descartó ese diseño porque la cobertura se define en el momento de cada venta, no como un atributo estable del cliente (un mismo cliente puede presentarse con o sin cobertura según la venta puntual). Por eso `obra_social_id` quedó en `Venta`, no en `Cliente`.
 - **Eliminación de una entidad `MedioPago` independiente.** También se había considerado, en algún momento, modelar los medios de pago como una tabla de catálogo propia (siguiendo el mismo patrón que `CategoriaCoberturaObraSocial`). Se descartó porque no justificaba una tabla aparte, y quedó como una columna con valores fijos directamente en `Venta` (ver sección 12).
-- **Se convirtieron `laboratorio`, `principio_activo`, `condicion_iva` y `forma_farmaceutica` de texto a tablas de catálogo.** A raíz de un comentario del tutor sobre varios atributos que vivían como texto libre en `Producto` y `Medicamento`, se revisó cada caso y se decidió pasarlos a tablas propias (`Laboratorio`, `PrincipioActivo`, `CondicionIva`, `FormaFarmaceutica`), evitando inconsistencias de escritura (ej. "Bagó" vs. "Laboratorios Bagó") y permitiendo actualizar un dato como la alícuota de IVA en un solo lugar. `tipo_producto`, `medio_pago` y `estado` se revisaron con el mismo criterio y se mantuvieron como texto con `CHECK`, por ser conjuntos de valores fijos y estables controlados por el sistema, no por el usuario (ver sección 19).
+- **Se convirtieron `laboratorio`, `principio_activo`, `condicion_iva` y `forma_farmaceutica` de texto a tablas de catálogo**, a raíz de una corrección del tutor (ver sección 19).
+- **Columnas agregadas durante el desarrollo.** `venta.clave_operacion`, para que una venta reintentada no se registre dos veces; `venta.empleado_anulacion_id` y `venta.fecha_anulacion`, para saber quién anuló una venta y cuándo; y `usuario.debe_cambiar_contrasena`, para obligar a cambiar la contraseña en el primer ingreso. El motivo de cada una está en [Decisiones de Arquitectura](./04-decisiones-de-arquitectura.md#ventas-y-caja-módulo-3) (ventas) y en [Autenticación y control de acceso](./04-decisiones-de-arquitectura.md#autenticación-y-control-de-acceso-módulo-1).
 
 ## 3. Entidades del modelo (19 tablas)
 
@@ -84,6 +84,7 @@ El esquema actual no salió terminado desde el primer intento. Pasó por revisio
 | Empleado - Usuario | 1:0..1 (opcional) | Un empleado puede no tener usuario todavía; cada usuario pertenece a un único empleado. |
 | Empleado - Caja | 1:N | Un empleado puede abrir/cerrar muchas cajas a lo largo del tiempo. |
 | Empleado - Venta | 1:N | Responsabilidad individual: cada venta queda asociada a quien la registró. |
+| Empleado - Venta (anulación) | 1:N (opcional) | Si una venta se anula, queda registrado qué empleado lo hizo; una venta confirmada no tiene ese dato. |
 | Empleado - MovimientoCaja | 1:N | Cada movimiento manual de caja queda atribuido a un empleado. |
 | Cliente - Venta | 1:N (opcional) | Un cliente puede tener muchas compras históricas; una venta puede no tener cliente (mostrador anónimo). |
 | Producto - Lote | 1:N | Un producto puede tener múltiples lotes con vencimientos distintos. |
@@ -104,9 +105,11 @@ El esquema actual no salió terminado desde el primer intento. Pasó por revisio
 | CondicionIva - Producto | 1:N | Todos los productos tienen una condición de IVA. |
 | FormaFarmaceutica - Medicamento | 1:N | Una forma agrupa muchos medicamentos. |
 
-## Diagrama Entidad-Relación (DER)
+## Diagrama de la base de datos
 
-![Diagrama Entidad-Relación](farmacia_der_v2.drawio.png)
+El diagrama representa la base tal como está creada en PostgreSQL: cada tabla con sus columnas, el tipo de dato de cada una y sus claves primarias (PK) y foráneas (FK). Las relaciones usan la notación pata de gallo, que muestra en cada extremo si es uno obligatorio, cero o uno, o muchos, y los colores agrupan las tablas según la leyenda. Se armó en app.diagrams.net a partir de los scripts de `database/`, para que coincida exactamente con las 19 tablas; el archivo editable es `farmacia_der_v3.drawio`, en esta misma carpeta.
+
+![Diagrama de la base de datos](farmacia_der_v3.drawio.png)
 
 ## 4. Separación `Producto` / `Medicamento`
 
