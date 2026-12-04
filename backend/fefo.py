@@ -1,7 +1,7 @@
 from sqlmodel import Session, select
 
 from fechas import hoy
-from models import Lote
+from models import DetalleVenta, Lote
 
 
 class StockInsuficiente(Exception):
@@ -55,3 +55,22 @@ def descontar_stock(session: Session, id_producto: int, cantidad: int) -> list[t
         session.add(lote)
         usados.append((lote.id_lote, tomar))
     return usados
+
+
+# Lo contrario de descontar_stock: devuelve a cada lote las unidades que la venta le sacó (las del detalle).
+# Bloquea los lotes en el mismo orden que FEFO, para no trabarse con una venta que ocurre a la vez.
+# Dentro de la transacción de quien la llama (la anulación). No hace commit.
+def reintegrar_stock(session: Session, detalles: list[DetalleVenta]) -> None:
+    por_lote: dict[int, int] = {}
+    for detalle in detalles:
+        por_lote[detalle.lote_id] = por_lote.get(detalle.lote_id, 0) + detalle.cantidad
+
+    lotes = session.exec(
+        select(Lote)
+        .where(Lote.id_lote.in_(list(por_lote)))
+        .order_by(Lote.fecha_vencimiento, Lote.id_lote)
+        .with_for_update()
+    ).all()
+    for lote in lotes:
+        lote.cantidad += por_lote[lote.id_lote]
+        session.add(lote)

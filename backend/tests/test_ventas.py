@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -6,7 +6,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 from sqlmodel import Session
 
-from models import Venta
+from fechas import hoy
+from fefo import descontar_stock
+from models import DetalleVenta, Lote, Venta
 from schemas_ventas import LineaVenta
 from servicios.base_ventas import RangoDeFechasInvalido, importe, juntar_lineas, resolver_periodo
 from servicios.ventas import VentaYaAnulada, anular_venta, calcular_montos, formatear_comprobante
@@ -83,18 +85,19 @@ def test_hasta_no_puede_ser_anterior_a_desde():
         resolver_periodo(date(2026, 10, 15), date(2026, 10, 1), HOY)
 
 
-# Una base en memoria con solo la tabla de ventas: alcanza para probar la regla de anular.
+# Una base en memoria con las tablas de ventas, su detalle y lotes: alcanza para probar la regla de anular.
 @pytest.fixture
 def session():
     motor = create_engine("sqlite://", poolclass=StaticPool)
-    Venta.__table__.create(motor)
+    for tabla in (Venta, DetalleVenta, Lote):
+        tabla.__table__.create(motor)
     with Session(motor) as sesion:
         yield sesion
 
 
-def una_venta_confirmada(session):
+def una_venta_confirmada(session, numero_comprobante="V-00000001"):
     venta = Venta(
-        numero_comprobante="V-00000001", empleado_id=1, caja_id=1, medio_pago="efectivo",
+        numero_comprobante=numero_comprobante, empleado_id=1, caja_id=1, medio_pago="efectivo",
         subtotal=Decimal("100"), total_a_pagar=Decimal("100"),
     )
     session.add(venta)
@@ -115,3 +118,95 @@ def test_una_venta_anulada_no_se_anula_otra_vez(session):
     with pytest.raises(VentaYaAnulada):
         anular_venta(session, venta, id_empleado=8)
     assert venta.empleado_anulacion_id == 7
+
+
+def un_lote(session, cantidad, dias_para_vencer=30, numero="L1", producto=1):
+    lote = Lote(
+        producto_id=producto, numero_lote=numero, cantidad=cantidad,
+        fecha_vencimiento=hoy() + timedelta(days=dias_para_vencer),
+    )
+    session.add(lote)
+    session.commit()
+    session.refresh(lote)
+    return lote
+
+
+# Registra en el detalle lo que descontó el stock, como hace la venta: (id_lote, cantidad) por cada lote usado.
+def vender(session, venta, id_producto, cantidad):
+    for id_lote, tomadas in descontar_stock(session, id_producto, cantidad):
+        session.add(DetalleVenta(
+            venta_id=venta.id_venta, producto_id=id_producto, lote_id=id_lote, cantidad=tomadas,
+            precio_unitario=Decimal("10"), subtotal=Decimal("10") * tomadas,
+        ))
+    session.commit()
+
+
+def test_anular_devuelve_las_unidades_al_lote(session):
+    lote = un_lote(session, cantidad=10)
+    venta = una_venta_confirmada(session)
+    vender(session, venta, 1, 2)
+    assert session.get(Lote, lote.id_lote).cantidad == 8
+
+    anular_venta(session, venta, id_empleado=7)
+
+    assert session.get(Lote, lote.id_lote).cantidad == 10
+
+
+def test_anular_devuelve_a_cada_lote_lo_que_se_le_saco(session):
+    vence_antes = un_lote(session, cantidad=3, dias_para_vencer=10, numero="L1")
+    vence_despues = un_lote(session, cantidad=10, dias_para_vencer=60, numero="L2")
+    venta = una_venta_confirmada(session)
+    vender(session, venta, 1, 5)  # 3 del que vence antes y 2 del siguiente
+    assert session.get(Lote, vence_antes.id_lote).cantidad == 0
+    assert session.get(Lote, vence_despues.id_lote).cantidad == 8
+
+    anular_venta(session, venta, id_empleado=7)
+
+    assert session.get(Lote, vence_antes.id_lote).cantidad == 3
+    assert session.get(Lote, vence_despues.id_lote).cantidad == 10
+
+
+def test_varias_lineas_del_mismo_lote_se_devuelven_juntas(session):
+    lote = un_lote(session, cantidad=10)
+    venta = una_venta_confirmada(session)
+    vender(session, venta, 1, 2)
+    vender(session, venta, 1, 3)
+    assert session.get(Lote, lote.id_lote).cantidad == 5
+
+    anular_venta(session, venta, id_empleado=7)
+
+    assert session.get(Lote, lote.id_lote).cantidad == 10
+
+
+def test_anular_dos_veces_no_devuelve_dos_veces(session):
+    lote = un_lote(session, cantidad=10)
+    venta = una_venta_confirmada(session)
+    vender(session, venta, 1, 2)
+    anular_venta(session, venta, id_empleado=7)
+
+    with pytest.raises(VentaYaAnulada):
+        anular_venta(session, venta, id_empleado=8)
+
+    assert session.get(Lote, lote.id_lote).cantidad == 10
+
+
+def test_anular_una_venta_sin_detalle_no_toca_ningun_lote(session):
+    lote = un_lote(session, cantidad=10)
+
+    anular_venta(session, una_venta_confirmada(session), id_empleado=7)
+
+    assert session.get(Lote, lote.id_lote).cantidad == 10
+
+
+# El caso del mostrador: se cobró mal, se anula y se vuelve a cobrar. Con la última unidad también tiene que andar.
+def test_anular_y_volver_a_cobrar_descuenta_una_sola_vez(session):
+    lote = un_lote(session, cantidad=1)
+    venta = una_venta_confirmada(session)
+    vender(session, venta, 1, 1)
+    assert session.get(Lote, lote.id_lote).cantidad == 0
+
+    anular_venta(session, venta, id_empleado=7)
+    otra_venta = una_venta_confirmada(session, numero_comprobante="V-00000002")
+    vender(session, otra_venta, 1, 1)
+
+    assert session.get(Lote, lote.id_lote).cantidad == 0

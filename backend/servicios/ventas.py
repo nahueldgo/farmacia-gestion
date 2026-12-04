@@ -9,7 +9,7 @@ from sqlmodel import Session, select
 
 from comun import CLIENTE_NO_ENCONTRADO
 from fechas import ahora_utc, hoy, rango_utc_del_dia
-from fefo import StockInsuficiente, descontar_stock
+from fefo import StockInsuficiente, descontar_stock, reintegrar_stock
 from models import Caja, Cliente, CondicionIva, DetalleVenta, Empleado, Producto, Venta
 from schemas_ventas import EstadoVenta, LineaVenta, VentaCrear
 from servicios.base_ventas import ErrorDeVenta, importe, juntar_lineas, producto_vendible, resolver_periodo
@@ -193,16 +193,23 @@ def ventas_del_periodo(
     return session.exec(consulta).all()
 
 
-# La venta no se borra: pasa a "anulada" y queda quién la anuló y cuándo. El stock no se reintegra.
+# La venta no se borra: pasa a "anulada" y queda quién la anuló y cuándo. Las unidades vuelven a los lotes de los
+# que salieron, en la misma transacción: así se puede volver a cobrar la venta sin descontar el stock dos veces.
 def anular_venta(session: Session, venta: Venta, id_empleado: int) -> Venta:
     session.refresh(venta, with_for_update=True)  # bloquea la fila: dos anulaciones a la vez no se pisan
     if venta.estado == EstadoVenta.ANULADA.value:
         session.rollback()
         raise VentaYaAnulada("La venta ya está anulada")
-    venta.estado = EstadoVenta.ANULADA.value
-    venta.empleado_anulacion_id = id_empleado
-    venta.fecha_anulacion = ahora_utc()
-    session.add(venta)
-    session.commit()
+    try:
+        detalles = session.exec(select(DetalleVenta).where(DetalleVenta.venta_id == venta.id_venta)).all()
+        reintegrar_stock(session, detalles)
+        venta.estado = EstadoVenta.ANULADA.value
+        venta.empleado_anulacion_id = id_empleado
+        venta.fecha_anulacion = ahora_utc()
+        session.add(venta)
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
     session.refresh(venta)
     return venta
