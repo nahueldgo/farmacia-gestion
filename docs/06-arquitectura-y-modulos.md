@@ -1,6 +1,6 @@
 # Arquitectura Interna y Módulos
 
-**Proyecto:** Sistema de Gestión de Ventas y Cobertura para Farmacia de Pueblo
+**Proyecto:** Sistema de Gestión de Ventas y Cobertura para Farmacia de Pueblo  
 **Equipo:** Esper, Amira · Dugo, Nahuel
 
 Este documento explica cómo está organizado el sistema por dentro: qué partes tiene, qué hace cada una, cómo se comunican y por qué se separaron así. Responde a los puntos 1 y 2 de la revisión de la segunda entrega (ver [Correcciones solicitadas en la segunda entrega](./04-decisiones-de-arquitectura.md#correcciones-solicitadas-en-la-segunda-entrega)). Las decisiones técnicas con sus alternativas descartadas están en [Decisiones de Arquitectura](./04-decisiones-de-arquitectura.md), y el modelo de datos en [Diseño de la Base de Datos](./05-diseno-de-base-de-datos.md).
@@ -86,7 +86,7 @@ El sistema se divide en siete módulos. Son los mismos del cronograma y del tabl
 
 ## Cómo interactúan los módulos
 
-Los módulos no se usan todos entre sí: las dependencias van en una sola dirección. El diagrama muestra quién usa a quién (la flecha se lee "usa a"):
+Los módulos no se usan todos entre sí, y casi todas las dependencias van en un solo sentido. La excepción son las ventas y la caja, que se necesitan mutuamente. El diagrama muestra quién usa a quién (la flecha se lee "usa a"):
 
 ```mermaid
 flowchart LR
@@ -216,7 +216,7 @@ sequenceDiagram
 
 **Sigue el circuito real del mostrador.** Cada módulo corresponde a una parte del trabajo diario de la farmacia: el empleado entra al sistema (usuarios), atiende con lo que hay en las góndolas (stock), vende (ventas), aplica la obra social (cobertura), cobra y cierra el día (caja), y el dueño mira cómo le fue (reportes). Así, cada módulo se puede explicar con el lenguaje del negocio, y cada regla tiene un lugar evidente donde buscarla.
 
-**Las dependencias van en una sola dirección.** Ventas usa stock, cobertura y caja; caja y reportes leen las ventas; nadie depende de reportes. Eso permitió desarrollar los módulos en orden, cada uno sobre los anteriores ya probados, y fue lo que hizo posible el plan ante atrasos de [Análisis de Riesgos](./01-analisis-riesgos-supuestos-restricciones.md#riesgos-identificados): Reportes se podía recortar sin romper nada, porque ningún otro módulo lo necesita.
+**Casi todas las dependencias van en un solo sentido.** Ventas usa stock, cobertura y caja; reportes solo lee las ventas, y nadie depende de reportes. La excepción son las ventas y la caja: la venta necesita una caja abierta, y la caja suma las ventas para el arqueo. Pero la caja solo lee los datos de las ventas, no usa su lógica, así que no se forma un ciclo entre los módulos. Eso permitió desarrollar los módulos en orden, cada uno sobre los anteriores ya probados, y fue lo que hizo posible el plan ante atrasos de [Análisis de Riesgos](./01-analisis-riesgos-supuestos-restricciones.md#riesgos-identificados): Reportes se podía recortar sin romper nada, porque ningún otro módulo lo necesita.
 
 **La cobertura está separada de la venta.** El cálculo del copago podría haber quedado dentro de ventas, pero se lo separó por dos motivos. Primero, se necesita antes de vender, para mostrarle al cliente cuánto va a pagar sin registrar nada. Segundo, es la parte que más puede cambiar: hoy aplica reglas cargadas a mano, y está construido para sumar a futuro otras formas de calcular (un validador externo, un monto fijo en lugar de un porcentaje) sin tocar la venta. Cómo está hecho ese motor está en [Decisiones de Arquitectura](./04-decisiones-de-arquitectura.md#diseño-extensible-patrón-strategy-y-extensiones-futuras).
 

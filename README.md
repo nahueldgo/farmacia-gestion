@@ -22,11 +22,13 @@
 
 ## Descripción del proyecto
 
-Una farmacia de un pueblo pequeño no cuenta con un sistema propio de gestión de ventas y atiende pacientes de obras sociales locales, mutuales o gremios que no están integradas a los validadores formales. Hoy el descuento y el copago se calculan a mano, y al cierre del día la caja se arma cruzando ventas, descuentos y medios de pago. Esto genera ventas que se evitan, diferencias de caja y doble carga administrativa.
+Este proyecto parte de una situación simulada, planteada a partir de cómo trabaja una farmacia de un pueblo pequeño. Para contrastar el problema se hizo una encuesta a farmacias (13 respuestas), que lo valida en parte; los resultados están en el registro de la encuesta.
 
-Aplicación de escritorio para uso interno de la farmacia, con backend y base de datos en la nube, que usan tres perfiles: auxiliar, farmacéutico/a y dueño/a. Registra las ventas de mostrador y con cobertura, calcula el copago con reglas configurables por obra social y categoría de medicamento, controla el stock por lotes y vencimientos y automatiza el cierre de caja.
+**Problema:** La farmacia del caso es una farmacia pequeña que no cuenta con un sistema para gestionar sus ventas, las coberturas de las obras sociales y el stock. La misma atiende a pacientes con obras sociales, mutuales y gremios locales que, en general, no están conectados a validadores formales (plataformas que comprueban en el momento qué cubre cada obra social). Por eso el descuento y el copago (la parte del precio que paga el paciente cuando su obra social cubre un porcentaje) se calculan a mano y, al cerrar el día, la caja se arma cruzando ventas, descuentos y medios de pago. Esto provoca pérdida de ventas evitables, diferencias de caja y una doble carga administrativa.
 
-Incluye ventas de mostrador y con cobertura, reglas de cobertura configurables, cálculo automático del copago, medios de pago, cierre de caja, stock con lotes y vencimientos, reportes históricos y usuarios con roles. No incluye integración con validadores formales, tienda online, modo offline, hardware específico, facturación electrónica, compras a proveedores ni aplicación móvil.
+**Solución:** Como solución, se propone un sistema de gestión para uso interno de la farmacia, que se usa como aplicación de escritorio y tiene el backend y la base de datos en la nube. Lo usan tres perfiles: auxiliar, farmacéutico/a y dueño/a. Registra las ventas de mostrador y con cobertura, calcula el copago con reglas configurables por obra social y categoría de medicamento, controla el stock por lotes y vencimientos y automatiza el cierre de caja.
+
+**Alcance:** Incluye ventas de mostrador y con cobertura, reglas de cobertura configurables, cálculo automático del copago, medios de pago, cierre de caja, stock con lotes y vencimientos, reportes históricos y usuarios con roles. No incluye integración con validadores formales, tienda online, modo offline, hardware específico, facturación electrónica, compras a proveedores ni aplicación móvil.
 
 El problema, la solución, los objetivos, el alcance con su justificación y el plan de trabajo están en [Gestión del Alcance](./docs/03-gestion-alcance.md).
 

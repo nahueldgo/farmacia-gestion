@@ -1,6 +1,6 @@
 # Gestión de Interesados (Stakeholders)
 
-**Proyecto:** Sistema de Gestión de Ventas y Cobertura para Farmacia de Pueblo
+**Proyecto:** Sistema de Gestión de Ventas y Cobertura para Farmacia de Pueblo  
 **Equipo:** Esper, Amira · Dugo, Nahuel
 
 ## Clasificación de interesados
@@ -18,7 +18,7 @@
 | Stakeholder | Rol | Interés |
 |---|---|---|
 | Auxiliar de Farmacia / Cajero / Personal de mostrador | Usa el sistema para vender de forma ágil medicamentos de venta libre, perfumería, elementos de cuidado personal y medicamentos sin cobertura, registrar ventas con cobertura de obra social y controlar el stock | Facilidad de uso, rapidez en la carga de ventas |
-| Dt. Farmacéutico/a (titular) | Supervisa y es responsable legal de las dispensaciones, configura las reglas de cobertura por obra social, controla stock y vencimientos, y realiza los pedidos a proveedores en base al stock | Que el cálculo de copago sea correcto y confiable |
+| Farmacéutico/a (director/a técnico/a, titular) | Supervisa y es responsable legal de las dispensaciones, configura las reglas de cobertura por obra social, controla stock y vencimientos, y realiza los pedidos a proveedores en base al stock | Que el cálculo de copago sea correcto y confiable |
 | Dueño/a o gerente | Supervisa el negocio | Visibilidad de caja diaria consolidada, historial de ventas y métricas |
 | Cliente con obra social local/gremial | Beneficiario indirecto | Ser atendido sin que la farmacia evite la venta por complejidad administrativa |
 
@@ -36,7 +36,7 @@
 - **Comunicación con el tutor:** seguimiento mediante mensajería del campus virtual y reuniones sincrónicas cuando se convoquen, según la modalidad de la cátedra.
 - **Comunicación con los profesionales consultados:** se prevén consultas adicionales durante el desarrollo para ajustar reglas de cobertura y validar decisiones de alcance a medida que se avanza (ver [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md)).
 - **Gestión de expectativas:** el alcance del proyecto queda documentado explícitamente en [Gestión del Alcance](./03-gestion-alcance.md#alcance) (secciones "Incluye" / "No incluye", con su justificación), para evitar interpretaciones ambiguas entre el equipo y el tutor sobre qué se va a entregar.
-- **Seguimiento interno del equipo:** tablero de tareas en Trello, para coordinar el trabajo entre ambos integrantes.
+- **Seguimiento interno del equipo:** tablero de tareas en Trello y un documento compartido en Google Drive donde se registra lo que se hizo y lo que queda pendiente, para coordinar el trabajo entre ambos integrantes.
 
 ## Relación con el alcance del proyecto
 
