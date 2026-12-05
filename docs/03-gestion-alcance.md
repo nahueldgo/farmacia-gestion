@@ -3,7 +3,7 @@
 **Proyecto:** Sistema de Gestión de Ventas y Cobertura para Farmacia de Pueblo  
 **Equipo:** Esper, Amira · Dugo, Nahuel
 
-Este documento reúne la descripción del problema y de la solución, los objetivos, el alcance ("Incluye" / "No incluye") y el plan de trabajo. El resumen del proyecto está en el [README](../README.md). Además, profundiza en el marco de referencia de las reglas de cobertura, en los **criterios de aceptación** de los módulos principales (usando el formato Given/When/Then) y en la justificación de lo que queda fuera.
+Este documento reúne la descripción del problema y de la solución, los objetivos con la forma de comprobar cada uno, el alcance ("Incluye" / "No incluye"), la prioridad de los módulos y el plan de trabajo con su desvío. El resumen del proyecto está en el [README](../README.md). Además, profundiza en el marco de referencia de las reglas de cobertura, en los **criterios de aceptación** de los módulos principales (usando el formato Given/When/Then) y en la justificación de lo que queda fuera.
 
 ## Descripción del problema
 
@@ -39,6 +39,19 @@ Por qué es de escritorio y no web está en [Decisiones de Arquitectura](./04-de
 - Dar visibilidad y trazabilidad al dueño/gerente sobre el desempeño real del negocio.
 - Sostener la responsabilidad individual de cada operación de venta, identificando qué empleado la realizó.
 
+**Cómo se comprueba cada objetivo.** Para que los objetivos sean medibles y tengan plazo (el formato SMART que se vio en la cátedra de Gestión de Desarrollo de Software), cada uno se asocia a un resultado que se puede verificar y a los criterios de aceptación que lo cubren. El plazo es el mismo para todos: el desarrollo planificado hasta el 14/11/2026, que terminó el 01/12/2026 (ver [Plan de trabajo](#plan-de-trabajo)).
+
+| Objetivo específico | Cómo se comprueba | Criterios |
+|---|---|---|
+| Reducir el tiempo de atención en el mostrador | La venta se registra en una sola pantalla y el copago se calcula al instante, sin consulta telefónica ni planilla | CA-1, CA-3, CA-8 |
+| Aumentar las ventas con obra social atendidas | Una venta con cobertura se completa en una sola operación, con cliente y receta verificada | CA-11, CA-12 |
+| Reducir a cero las diferencias de caja por cálculo manual | La cobertura más lo que paga el cliente da siempre el subtotal, y el cierre calcula la diferencia contra lo contado | CA-10, CA-23, CA-26 |
+| Eliminar la doble carga al cierre del día | El cierre muestra el consolidado por tipo de venta y medio de pago, sin cruzar planillas | CA-23, CA-25 |
+| Dar visibilidad y trazabilidad al dueño/gerente | Reportes por día, mes o período, historial de ventas y de cierres | CA-21, CA-27, CA-28 a CA-31 |
+| Sostener la responsabilidad individual de cada venta | Cada venta queda vinculada al empleado que la hizo, y la anulación registra quién y cuándo | CA-22, CA-34 |
+
+Lo que el sistema comprueba es que la herramienta resuelve cada punto. Cuánto se reduce el tiempo o cuánto aumentan las ventas atendidas depende del uso real en una farmacia, que no se midió: las cifras de impacto siguen siendo estimaciones (ver [Impacto estimado y validación](./01-analisis-riesgos-supuestos-restricciones.md#impacto-estimado-y-validación)).
+
 ## Alcance
 
 **Incluye:**
@@ -60,7 +73,20 @@ Por qué es de escritorio y no web está en [Decisiones de Arquitectura](./04-de
 - Facturación electrónica / integración con ARCA (ex AFIP).
 - Gestión de compras a proveedores o reposición automática de stock.
 - Aplicación móvil nativa.
-- Trazabilidad detallada de ajustes manuales de stock y reversión automática al anular una venta: se permite corregir el stock manualmente y anular ventas, pero sin registro histórico de los ajustes ni reintegro automático del stock a los lotes de origen. Queda como extensión futura posible, ver [Justificación de lo que queda fuera de esta versión](#justificación-de-lo-que-queda-fuera-de-esta-versión).
+- Trazabilidad detallada de ajustes manuales de stock: se permite corregir el stock manualmente, pero sin registro histórico de los ajustes. Queda como extensión futura posible, ver [Justificación de lo que queda fuera de esta versión](#justificación-de-lo-que-queda-fuera-de-esta-versión).
+
+## Prioridad de los módulos
+
+Los módulos se ordenaron con el método MoSCoW (debe, debería, podría, no va), visto en la cátedra de Gestión de Desarrollo de Software. El orden sale de lo que ya se decidió en [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md): qué se recorta primero si el cronograma se atrasa y qué no se toca.
+
+| Prioridad | Módulos | Por qué |
+|---|---|---|
+| **Debe** (no se recorta) | Usuarios y roles; ventas con catálogo y stock por lotes; motor de cobertura | El motor de cobertura y el registro de ventas son el núcleo del valor del proyecto; sin usuarios y sin stock no se puede vender |
+| **Debería** | Cierre de caja | Si el atraso persistía, se simplificaba a un registro manual asistido, sin cálculo automático de diferencias |
+| **Podría** | Detalle de reportes | Era lo primero que se recortaba, dejando solo el consolidado básico que ya genera la caja |
+| **No va en esta versión** | Lo que figura en "No incluye" | Reducción activa del alcance (ver [Justificación](#justificación-de-lo-que-queda-fuera-de-esta-versión)) |
+
+Al final se implementaron todos los módulos, así que no hizo falta aplicar ningún recorte: el atraso se absorbió extendiendo el plazo, como se explica en el plan de trabajo.
 
 ## Plan de trabajo
 
@@ -68,18 +94,20 @@ Por qué es de escritorio y no web está en [Decisiones de Arquitectura](./04-de
 
 La división por Backend / Frontend / Conexión de cada etapa está armada en el [tablero de Trello](https://trello.com/b/xqg3934a/sistema-gestion-farmacia-tfi), donde cada módulo tiene sus tareas separadas y con fecha límite cargada. La columna "Planificado" muestra el cronograma, con duraciones estimadas, que se ajustó por la modificación de tareas de cada módulo; la columna "Real" muestra cuándo se hizo cada etapa, como se explica debajo de la tabla. En el cronograma planificado algunas etapas se solapan (las etapas 3 y 4 entre el 12/10 y el 20/10) porque el backend y el frontend avanzan en paralelo.
 
-| Etapa | Planificado | Real | Backend | Frontend | Conexión |
-|---|---|---|---|---|---|
-| **1. Setup + modelado de BD** | 07/09 - 13/09 | 05/09 - 14/09 | Config. FastAPI + Docker Compose + conexión a BD; diseño de esquema con diagramas UML y DDL inicial | Setup Vite + React, estructura de carpetas | Config. inicial de Electron apuntando al build de Vite |
-| **2. Usuarios y roles** | 14/09 - 28/09 | 20/09 - 19/10 | Endpoints login/JWT, modelo de usuario y roles, gestión de empleados y usuarios, datos iniciales del catálogo | Pantalla de login, layout con navegación según rol, pantalla de gestión de empleados | Login end-to-end probado |
-| **3. Ventas + catálogo/stock** | 29/09 - 20/10 | 02/10 - 26/11 | CRUD productos/lotes y catálogos, lógica FEFO, endpoint de venta de mostrador y anulación | Pantallas de stock/alertas, pantalla de venta de mostrador | Stock conectado y flujo de venta de mostrador de punta a punta |
-| **4. Motor de reglas de cobertura** | 12/10 - 30/10 | 04/11 - 26/11 | Modelo obra social + reglas por categoría, patrón Strategy, cálculo de copago e integración en la venta con cobertura | Configuración de obras sociales, integración en pantalla de venta | Cálculo de copago en tiempo real y venta completa con cobertura, testeada caso por caso |
-| **5. Cierre de caja** | 31/10 - 06/11 | 10/11 - 28/11 | Apertura/cierre, movimientos manuales, diferencias de arqueo | Pantalla de arqueo por medio de pago | Caja conectada al backend |
-| **6. Reportes** | 07/11 - 11/11 | 13/11 - 28/11 | Endpoints de estadísticas históricas | Pantallas de reportes | Reportes conectados al backend |
-| **7. Testing, ajustes y despliegue** | 12/11 - 14/11 | 26/11 - 01/12 | Despliegue del backend y de la base en la nube, pruebas end-to-end y corrección de bugs | Reintentos automáticos ante cortes de conexión | Instalador de escritorio apuntando al backend desplegado |
-| **Entrega final** | 14/11 | Entre diciembre de 2026 y febrero de 2027 (previsto) | Documentación final e informe | Video de presentación | Revisión de que el informe, el video y el README describan el sistema que existe |
+| Etapa | Planificado | Real | Desvío del fin | Backend | Frontend | Conexión |
+|---|---|---|---|---|---|---|
+| **1. Setup + modelado de BD** | 07/09 - 13/09 | 05/09 - 14/09 | +1 día | Config. FastAPI + Docker Compose + conexión a BD; diseño de esquema con diagramas UML y DDL inicial | Setup Vite + React, estructura de carpetas | Config. inicial de Electron apuntando al build de Vite |
+| **2. Usuarios y roles** | 14/09 - 28/09 | 20/09 - 19/10 | +21 días | Endpoints login/JWT, modelo de usuario y roles, gestión de empleados y usuarios, datos iniciales del catálogo | Pantalla de login, layout con navegación según rol, pantalla de gestión de empleados | Login end-to-end probado |
+| **3. Ventas + catálogo/stock** | 29/09 - 20/10 | 02/10 - 26/11 | +37 días | CRUD productos/lotes y catálogos, lógica FEFO, endpoint de venta de mostrador y anulación | Pantallas de stock/alertas, pantalla de venta de mostrador | Stock conectado y flujo de venta de mostrador de punta a punta |
+| **4. Motor de reglas de cobertura** | 12/10 - 30/10 | 04/11 - 26/11 | +27 días | Modelo obra social + reglas por categoría, patrón Strategy, cálculo de copago e integración en la venta con cobertura | Configuración de obras sociales, integración en pantalla de venta | Cálculo de copago en tiempo real y venta completa con cobertura, testeada caso por caso |
+| **5. Cierre de caja** | 31/10 - 06/11 | 10/11 - 28/11 | +22 días | Apertura/cierre, movimientos manuales, diferencias de arqueo | Pantalla de arqueo por medio de pago | Caja conectada al backend |
+| **6. Reportes** | 07/11 - 11/11 | 13/11 - 28/11 | +17 días | Endpoints de estadísticas históricas | Pantallas de reportes | Reportes conectados al backend |
+| **7. Testing, ajustes y despliegue** | 12/11 - 14/11 | 26/11 - 01/12 | +17 días | Despliegue del backend y de la base en la nube, pruebas end-to-end y corrección de bugs | Reintentos automáticos ante cortes de conexión | Instalador de escritorio apuntando al backend desplegado |
+| **Entrega final** | 14/11 | Entre diciembre de 2026 y febrero de 2027 (previsto) | Por definir | Documentación final e informe | Video de presentación | Revisión de que el informe, el video y el README describan el sistema que existe |
 
 **Planificado y real.** El cronograma planificado terminaba el 14/11. El backend se completó casi en término (el último módulo, Reportes, quedó el 13/11); el atraso vino del frontend y de la conexión de cada módulo, que se completaron entre el 19/11 y el 01/12, junto con el despliegue en la nube. Como la defensa ante el comité es en febrero de 2027, se priorizó tener el sistema completo y desplegado antes de cerrar el informe. Las fechas reales salen del historial de commits del repositorio. Registrar el plan junto con lo que pasó de verdad muestra dónde estuvo el desvío.
+
+La columna "Desvío del fin" cuenta los días entre la fecha de fin planificada y la real. El desvío total del desarrollo fue de 17 días (del 14/11 al 01/12). La etapa más afectada fue la 3, Ventas con catálogo y stock: se planificó en 22 días corridos y llevó 56. Es el riesgo de plazos ajustados de [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md#riesgos-identificados) hecho realidad, y la mitigación elegida (proteger el núcleo y no recortar) permitió completar todos los módulos.
 
 ## Marco de referencia: pisos del PMO
 
@@ -90,6 +118,26 @@ El PMO (Programa Médico Obligatorio) argentino fija pisos mínimos legales de c
 - **100%** para categorías específicas como oncológicos, diabetes (medicamentos e insulina, Ley 23.753), anticonceptivos (Ley 25.673), HIV y discapacidad (Ley 24.901).
 
 El sistema permite configurar estos porcentajes por categoría de medicamento y por entidad, ya que en la práctica varían según lo que cada obra social o mutual local decida ofrecer por encima del piso legal. Cómo se modela esto en la base de datos está en [Diseño de la Base de Datos](./05-diseno-de-base-de-datos.md) (`CategoriaCoberturaObraSocial` y `ReglaCobertura`).
+
+## Requisitos no funcionales y de dominio
+
+Además de lo que el sistema hace, se definió cómo debe comportarse (requisitos no funcionales) y qué reglas vienen del rubro (requisitos de dominio), dos tipos de requisito vistos en la cátedra de Gestión de Desarrollo de Software. Los no funcionales se ordenan con los criterios de calidad de esa cátedra.
+
+| Criterio de calidad | Requisito | Cómo se cumple |
+|---|---|---|
+| Funcionalidad | Completar el circuito del problema, de la venta al cierre de caja | [Criterio de éxito](#criterio-de-éxito-del-proyecto) y CA-1 a CA-34 |
+| Confiabilidad | Que una venta no quede a medias, no se duplique y no venda dos veces la misma unidad; tolerar un corte breve de conexión | CA-2, CA-17 y CA-19; reintentos automáticos ante cortes (ver [Riesgos](./01-analisis-riesgos-supuestos-restricciones.md#riesgos-identificados)) |
+| Usabilidad | Que el personal de mostrador cargue una venta de forma ágil, con las pantallas que corresponden a su rol | Interés del auxiliar en [Gestión de Interesados](./02-gestion-interesados.md) y CA-34; no se midió con usuarios reales |
+| Eficiencia | Que el copago se calcule al instante al vender | CA-3 y CA-8; no se fijó un tiempo máximo ni se midió |
+| Seguridad | Acceso solo con usuario y contraseña, funciones según el rol, sin revelar qué usuarios existen | CA-6, CA-18, CA-31, CA-32 y CA-33; token de 60 minutos |
+| Mantenibilidad | Poder cambiar una parte sin romper las demás | Backend por capas y un archivo por tema (ver [Arquitectura Interna](./06-arquitectura-y-modulos.md#arquitectura-interna-del-backend)), pruebas automáticas y documentación en el mismo repositorio |
+| Portabilidad | Usarse en la PC del mostrador y poder instalarse | Aplicación de escritorio con instalador de Windows; backend con Docker Compose o manual (ver el [README](../README.md#instalación-y-ejecución)). No hay versión web ni móvil |
+
+**Requisitos de dominio.** Vienen de la normativa y de la práctica de la farmacia, no del pedido de un usuario:
+- Los porcentajes de cobertura parten de los pisos del PMO (ver [Marco de referencia](#marco-de-referencia-pisos-del-pmo)) y se configuran por categoría y por entidad.
+- Una venta con obra social exige cliente y receta verificada (CA-11 y CA-12).
+- Los medicamentos están exentos de IVA y el resto de los productos lleva el 21 % (CA-29; ver los supuestos en [Análisis de Riesgos](./01-analisis-riesgos-supuestos-restricciones.md#supuestos)).
+- Los días y los meses de los reportes se cuentan en hora de Argentina (CA-21 y CA-30).
 
 ## Criterios de aceptación por módulo
 
@@ -213,7 +261,7 @@ Cada criterio se escribe en el formato Dado / Cuando / Entonces, visto en la cá
 
 **CA-22. Dado que** una venta confirmada se cargó por error o el cliente se arrepiente, el mismo día o en otra fecha.
 **Cuando** el auxiliar de farmacia o el farmacéutico/a la anula.
-**Entonces** la venta pasa a anulada y queda registrado quién la anuló y cuándo, sin borrarla del historial; el stock no se reintegra automáticamente, la venta no puede anularse de nuevo y deja de contarse en el cierre de caja.
+**Entonces** la venta pasa a anulada y queda registrado quién la anuló y cuándo, sin borrarla del historial; las unidades vuelven a los lotes de los que salieron, la venta no puede anularse de nuevo y deja de contarse en el cierre de caja.
 
 ### Cierre de caja diario
 
@@ -297,8 +345,31 @@ Cada criterio se escribe en el formato Dado / Cuando / Entonces, visto en la cá
 - **Facturación electrónica / integración con ARCA.** Ver la restricción legal/normativa en Análisis de Riesgos, Supuestos y Restricciones.
 - **Integración con hardware específico y gestión de compras a proveedores.** Quedan fuera como parte de la reducción activa del alcance para llegar a los plazos de la cátedra (ver Análisis de Riesgos, Supuestos y Restricciones).
 - **Trazabilidad detallada de ajustes manuales de stock.** Se permite corregir directamente la cantidad de un lote desde la pantalla de stock (por ejemplo, ante rotura o error de carga), pero sin un registro histórico dedicado de quién hizo el ajuste, cuándo y por qué motivo. Queda como extensión futura posible.
-- **Reversión automática de stock al anular una venta.** Una venta puede pasar a estado "anulada", pero el reintegro del stock descontado al lote o los lotes de origen no se automatiza en esta versión. Queda como extensión futura posible.
 
 ## Criterio de éxito del proyecto
 
 El proyecto se considera exitoso si, al finalizar el desarrollo, el sistema permite completar el circuito completo descripto en el problema (desde la venta de mostrador o con cobertura, hasta el cierre de caja) sin recurrir a cálculo manual de copagos ni a planillas, respetando el alcance definido y las restricciones de tiempo establecidas por la cátedra (ver [Análisis de Riesgos, Supuestos y Restricciones](./01-analisis-riesgos-supuestos-restricciones.md)).
+
+## Cierre: definición de terminado y deuda técnica
+
+**Definición de terminado.** Es la lista técnica interna que se usó para dar el desarrollo por terminado (la Definition of Done de la cátedra de Gestión de Desarrollo de Software). Su estado al 04/12/2026:
+
+| Condición | Estado |
+|---|---|
+| Las pruebas automáticas del backend pasan (178) | Cumplida |
+| Los módulos cumplen sus criterios de aceptación | Cumplida según las pruebas automáticas y las pruebas contra la API; falta la comprobación manual, paso a paso, de las reglas críticas |
+| Backend y base de datos desplegados en la nube | Cumplida (01/12/2026) |
+| Instalador de escritorio conectado al backend desplegado | Cumplida |
+| README y documentación coherentes con el sistema | Cumplida (revisada el 04/12/2026) |
+| Informe final y video | Pendiente |
+
+**Prueba de aceptación con usuarios.** No se hizo con usuarios reales de una farmacia: las pruebas las hizo el equipo. Es el paso que falta antes de una puesta en producción real, y se haría con una farmacéutica usando los criterios de aceptación de este documento.
+
+**Deuda técnica y límites conocidos.** Cada punto está decidido y justificado en su lugar; acá se reúnen:
+- Los ajustes manuales de stock no dejan registro histórico (ver [Justificación](#justificación-de-lo-que-queda-fuera-de-esta-versión)).
+- Al anular una venta, las unidades vuelven al lote de origen aunque ya estuviera retirado o vencido; en ese caso no cuentan como stock vendible (ver [Decisiones de Arquitectura](./04-decisiones-de-arquitectura.md#ventas-y-caja-módulo-3)).
+- La cobertura se define por categoría y no por vademécum, plan o precio de referencia.
+- No hay modo offline: sin conexión a internet el sistema no se puede usar.
+- La nube usa planes gratuitos (el servicio duerme y la base se pausa por inactividad) y el backend no se despliega solo: hace falta un Manual Deploy.
+- El instalador de Windows no está firmado y muestra un aviso en la primera instalación.
+- Las pruebas automáticas corren sobre SQLite, que no ejercita el bloqueo de filas; el comportamiento con dos operaciones a la vez se comprobó aparte contra PostgreSQL, sin una prueba automática permanente.

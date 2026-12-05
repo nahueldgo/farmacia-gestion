@@ -200,7 +200,7 @@ Cardinalidad resultante: todo `Usuario` está asociado a un único `Empleado` (o
 
 **Por qué se anula en lugar de borrar:** las ventas no se eliminan, porque referencian al empleado, a la caja y al lote de cada línea, y deben conservar la trazabilidad de quién hizo qué y cuándo (ver sección 17). Cambiar el `estado` a `'anulada'` deja el historial intacto. Por la misma razón, `detalle_venta` no se borra con la venta salvo por la protección de consistencia descripta en la sección 17.
 
-**Alcance de esta versión:** el reintegro del stock al lote de origen cuando se anula una venta no se automatiza (ver [Gestión del Alcance](./03-gestion-alcance.md)). Se descartó agregar estados intermedios (por ejemplo, pendiente o devuelta) porque el flujo del TFI no los necesita; si más adelante hacen falta, alcanza con ampliar el `CHECK`.
+**Alcance de esta versión:** al anular una venta, el stock vuelve a los lotes de origen, que se conocen por el `lote_id` del detalle de la venta (ver [Decisiones de Arquitectura](./04-decisiones-de-arquitectura.md#ventas-y-caja-módulo-3)). Se descartó agregar estados intermedios (por ejemplo, pendiente o devuelta) porque el flujo del TFI no los necesita; si más adelante hacen falta, alcanza con ampliar el `CHECK`.
 
 ## 13. `Caja` y `MovimientoCaja`
 

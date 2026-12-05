@@ -28,7 +28,7 @@ Este proyecto parte de una situación simulada, planteada a partir de cómo trab
 
 **Solución:** Como solución, se propone un sistema de gestión para uso interno de la farmacia, que se usa como aplicación de escritorio y tiene el backend y la base de datos en la nube. Lo usan tres perfiles: auxiliar, farmacéutico/a y dueño/a. Registra las ventas de mostrador y con cobertura, calcula el copago con reglas configurables por obra social y categoría de medicamento, controla el stock por lotes y vencimientos y automatiza el cierre de caja.
 
-**Alcance:** Incluye ventas de mostrador y con cobertura, reglas de cobertura configurables, cálculo automático del copago, medios de pago, cierre de caja, stock con lotes y vencimientos, reportes históricos y usuarios con roles. No incluye integración con validadores formales, tienda online, modo offline, hardware específico, facturación electrónica, compras a proveedores ni aplicación móvil.
+**Alcance:** Incluye ventas de mostrador y con cobertura (con anulación, que devuelve el stock a los lotes), reglas de cobertura configurables, cálculo automático del copago, medios de pago, cierre de caja, stock con lotes y vencimientos, reportes históricos y usuarios con roles. No incluye integración con validadores formales, tienda online, modo offline, hardware específico, facturación electrónica, compras a proveedores ni aplicación móvil.
 
 El problema, la solución, los objetivos, el alcance con su justificación y el plan de trabajo están en [Gestión del Alcance](./docs/03-gestion-alcance.md).
 
@@ -60,7 +60,7 @@ Este README es una introducción al repositorio. El detalle está en la document
 
 - [Análisis de Riesgos, Supuestos y Restricciones](./docs/01-analisis-riesgos-supuestos-restricciones.md): impacto estimado y resultados de la encuesta, análisis de la competencia, análisis de viabilidad (tiempo, técnica, dominio), riesgos con su mitigación, supuestos y restricciones.
 - [Gestión de Interesados (Stakeholders)](./docs/02-gestion-interesados.md): quiénes usan el sistema, quiénes validaron el problema y cómo se gestiona la comunicación con cada uno.
-- [Gestión del Alcance y Criterios de Aceptación](./docs/03-gestion-alcance.md): descripción del problema y de la solución, objetivos, alcance, plan de trabajo, pisos del PMO, criterios de aceptación por módulo y justificación de lo que queda fuera.
+- [Gestión del Alcance y Criterios de Aceptación](./docs/03-gestion-alcance.md): descripción del problema y de la solución, objetivos con la forma de comprobar cada uno, alcance, prioridad de los módulos (MoSCoW), plan de trabajo con su desvío, pisos del PMO, criterios de aceptación por módulo y justificación de lo que queda fuera.
 - [Decisiones de Arquitectura y Respuesta a las Revisiones](./docs/04-decisiones-de-arquitectura.md): decisiones técnicas con sus alternativas, el porqué de las tecnologías, la encuesta, el diseño extensible y cómo se resolvió cada punto de las revisiones del tutor.
 - [Diseño de la Base de Datos: Decisiones y Justificaciones](./docs/05-diseno-de-base-de-datos.md): modelo relacional, diagrama de la base con los tipos de cada columna y justificación de cada entidad.
 - [Arquitectura Interna y Módulos](./docs/06-arquitectura-y-modulos.md): cómo está organizado el backend por capas, los siete módulos, cómo interactúan (con los diagramas de la venta con obra social y del inicio de sesión) y por qué se separaron así.
